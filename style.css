@@ -203,3 +203,33 @@ main h3,
   margin: 0;
   accent-color: var(--ink);
 }
+
+.lincoln-card {
+  max-width: 56rem;
+  margin: clamp(2rem, 6vw, 5rem) auto 0;
+}
+
+.lincoln-card picture,
+.lincoln-card img {
+  display: block;
+  width: 100%;
+}
+
+.lincoln-card img {
+  height: auto;
+}
+
+.lincoln-card figcaption {
+  margin-top: .75rem;
+}
+
+.lincoln-card details {
+  margin-top: 1rem;
+  padding-block: .75rem;
+  border-block: 1px solid var(--rule);
+}
+
+.lincoln-card summary {
+  cursor: pointer;
+  font: 700 1.25rem/1.2 var(--label);
+}
