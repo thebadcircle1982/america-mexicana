@@ -233,3 +233,30 @@ main h3,
   cursor: pointer;
   font: 700 1.25rem/1.2 var(--label);
 }
+
+.territory-loss {
+  max-width: 56rem;
+  margin: 2rem auto 0;
+}
+
+.territory-bar,
+.territory-labels {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+}
+
+.territory-bar {
+  height: 2rem;
+  margin-top: .75rem;
+  border: 1px solid var(--ink);
+}
+
+.territory-bar span:first-child { background: #FF13F0; }
+.territory-bar span:last-child { background: #126349; }
+
+.territory-labels {
+  margin-top: .4rem;
+  font: 700 1.25rem/1.2 var(--label);
+}
+
+.territory-labels strong:last-child { text-align: right; }
