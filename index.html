@@ -69,6 +69,52 @@
   </figcaption>
 </figure>
 
+        <figure class="lincoln-card" id="lincoln-card">
+  <picture>
+    <source media="(max-width: 44rem)" srcset="assets/lincoln-card-mobile.png">
+    <img src="assets/lincoln-card-desktop.png"
+         alt="Lincoln Opposed Polk’s War with Mexico. Illustrated card with a halftone portrait of Abraham Lincoln. A text version follows.">
+  </picture>
+
+  <figcaption>
+    Portrait adapted from William Willard’s
+    <a href="https://www.si.edu/object/penny-image-abraham-lincoln%3Anpg_NPG.76.36">
+      <cite>The Penny Image of Abraham Lincoln</cite>
+    </a>
+    (1864), National Portrait Gallery, Smithsonian Institution.
+  </figcaption>
+
+  <details>
+    <summary>Read Lincoln’s challenge</summary>
+    <p>Abraham Lincoln, one of the most iconic figures in American history, was a congressman during the Mexican–American War. He harshly criticized President James K. Polk for starting the conflict "unnecessarily and unconstitutionally" through "the sheerest deception." Lincoln argued that Polk had provoked the war to seize Mexican territory and expand slavery rather than to defend actual U.S. soil, introducing his famous "Spot Resolutions" in December 1847 to demand the exact location where American blood was first shed. Lincoln also accused Polk of dodging public accountability, famously remarking that the president's evasive justifications sounded like "the half insane mumbling of a fever-dream." Back home in Illinois, Lincoln's anti-war stance proved deeply unpopular, earning him mocking and treasonous nicknames from critics such as "Spotty Lincoln" and "the Benedict Arnold of our district."</p>
+    <a href="https://www.archives.gov/education/lessons/lincoln-resolutions">View the Spot Resolutions at the National Archives</a>
+  </details>
+</figure>
+
+<script>
+  (() => {
+    const card = document.querySelector('#lincoln-card');
+    if (!card || !('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+
+      card.animate(
+        [
+          { opacity: 0, transform: 'translateY(28px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: 500, easing: 'ease-out' }
+      );
+
+      observer.disconnect();
+    });
+
+    observer.observe(card);
+  })();
+</script>
+
 <script>
   (() => {
     const slider = document.querySelector('#border-map-slider');
