@@ -326,5 +326,5 @@ main h3,
 }
 
 .territory-loss figcaption {
-  font-family: "BIZ UDMincho", Georgia, serif;
+  font: 1rem/1.65 var(--body);
 }
