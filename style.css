@@ -324,3 +324,7 @@ main h3,
 .state-atlas-note {
   font-size: .9rem;
 }
+
+.territory-loss figcaption {
+  font-family: "BIZ UDMincho", Georgia, serif;
+}
