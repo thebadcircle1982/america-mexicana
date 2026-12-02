@@ -270,7 +270,7 @@ main h3,
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  border: 1px solid var(--rule);
+  border: none;
   background: transparent;
 }
 
