@@ -271,7 +271,7 @@ main h3,
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   border: 1px solid var(--rule);
-  background: #F6F0E6;
+  background: transparent;
 }
 
 .state-atlas-card {
