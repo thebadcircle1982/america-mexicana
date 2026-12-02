@@ -260,3 +260,67 @@ main h3,
 }
 
 .territory-labels strong:last-child { text-align: right; }
+
+.state-atlas {
+  max-width: 56rem;
+  margin: 3rem auto 0;
+}
+
+.state-atlas-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border: 1px solid var(--rule);
+  background: #F6F0E6;
+}
+
+.state-atlas-card {
+  flex: 0 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  scroll-snap-align: start;
+}
+
+.state-atlas-card img {
+  display: block;
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.state-atlas-card figcaption {
+  max-width: 42ch;
+  margin: .75rem auto 0;
+}
+
+.state-atlas-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+
+.state-atlas-controls button {
+  min-height: 44px;
+  padding: .4rem .8rem;
+  border: 1px solid #126349;
+  background: transparent;
+  color: #126349;
+  font: inherit;
+  cursor: pointer;
+}
+
+.state-atlas-controls button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.state-atlas-note {
+  font-size: .9rem;
+}
