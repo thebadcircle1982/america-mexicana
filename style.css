@@ -328,3 +328,17 @@ main h3,
 .territory-loss figcaption {
   font: 1rem/1.65 var(--body);
 }
+
+.hero-title-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.nav-title-image {
+  display: block;
+  width: 8rem;
+  max-width: 100%;
+  height: auto;
+}
