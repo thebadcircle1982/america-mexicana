@@ -92,6 +92,113 @@
   </figcaption>
 </figure>
 
+    <section class="state-atlas" aria-labelledby="state-atlas-title">
+  <h3 id="state-atlas-title">Where Is That Land Today?</h3>
+  <p>Explore selected present-day states connected to the territorial changes of the 1840s.</p>
+
+  <div class="state-atlas-track" id="state-atlas-track"
+       role="region" aria-label="State cards" tabindex="0">
+    <figure class="state-atlas-card">
+      <img src="assets/states/california.png" alt="Outline of present-day California">
+      <figcaption><strong>California</strong></figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/nevada.png" alt="Outline of present-day Nevada" loading="lazy">
+      <figcaption><strong>Nevada</strong></figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/utah.png" alt="Outline of present-day Utah" loading="lazy">
+      <figcaption><strong>Utah</strong></figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/arizona.png" alt="Outline of present-day Arizona" loading="lazy">
+      <figcaption><strong>Arizona</strong> · Includes land acquired in 1848 and in the Gadsden Purchase.</figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/new-mexico.png" alt="Outline of present-day New Mexico" loading="lazy">
+      <figcaption><strong>New Mexico</strong> · Includes land acquired in 1848 and in the Gadsden Purchase.</figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/colorado.png" alt="Outline of present-day Colorado" loading="lazy">
+      <figcaption><strong>Colorado</strong> · Only part of the present-day state was included in the 1848 transfer.</figcaption>
+    </figure>
+
+    <figure class="state-atlas-card">
+      <img src="assets/states/texas.png" alt="Outline of present-day Texas" loading="lazy">
+      <figcaption><strong>Texas</strong> · Annexed separately in 1845. Mexico relinquished its claim in 1848. Texas is not included in the 55% figure.</figcaption>
+    </figure>
+  </div>
+
+  <div class="state-atlas-controls" hidden>
+    <button type="button" data-step="-1" aria-controls="state-atlas-track">Previous</button>
+    <span class="state-atlas-count" aria-live="polite" aria-atomic="true">1 / 7</span>
+    <button type="button" data-step="1" aria-controls="state-atlas-track">Next</button>
+  </div>
+
+  <p class="state-atlas-note">
+    Present-day outlines are for orientation and are not shown at a common scale.
+    <a href="https://www.archives.gov/milestone-documents/treaty-of-guadalupe-hidalgo">Treaty of Guadalupe Hidalgo</a>
+    · <a href="https://www.loc.gov/item/today-in-history/december-30/">Gadsden Purchase</a>
+  </p>
+</section>
+
+<script>
+  (() => {
+    const atlas = document.querySelector('.state-atlas');
+    const track = atlas.querySelector('.state-atlas-track');
+    const cards = [...atlas.querySelectorAll('.state-atlas-card')];
+    const controls = atlas.querySelector('.state-atlas-controls');
+    const previous = atlas.querySelector('[data-step="-1"]');
+    const next = atlas.querySelector('[data-step="1"]');
+    const count = atlas.querySelector('.state-atlas-count');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+
+    function update() {
+      const label = `${current + 1} / ${cards.length}`;
+      if (count.textContent !== label) count.textContent = label;
+      previous.disabled = current === 0;
+      next.disabled = current === cards.length - 1;
+    }
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(index, cards.length - 1));
+      track.scrollTo({
+        left: current * track.clientWidth,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth'
+      });
+      update();
+    }
+
+    previous.addEventListener('click', () => goTo(current - 1));
+    next.addEventListener('click', () => goTo(current + 1));
+
+    track.addEventListener('scroll', () => {
+      current = Math.max(0, Math.min(
+        Math.round(track.scrollLeft / track.clientWidth), cards.length - 1
+      ));
+      update();
+    }, { passive: true });
+
+    track.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      goTo(current + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    controls.hidden = false;
+    update();
+  })();
+</script>
+        
+
+        
+
         <figure class="lincoln-card" id="lincoln-card">
   <picture>
     <source media="(max-width: 44rem)" srcset="assets/lincoln-card-mobile.png">
