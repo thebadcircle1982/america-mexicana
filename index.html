@@ -68,27 +68,57 @@
 </figure>
         
         <!-- Add your map and historical content here later. -->
-        <figure class="border-map">
-  <div class="border-map-labels">
-    <span>Before the Invasion</span>
-    <span>Present-day border</span>
-  </div>
+      <figure class="border-map border-map-vertical">
+  <label for="border-map-slider">Drag the line up or down to compare the borders.</label>
+  <input id="border-map-slider" type="range" min="0" max="100" value="50"
+         aria-label="Reveal more of the map before the invasion">
 
   <div class="border-map-images">
-    <img src="assets/map-before.svg"
+    <img src="assets/map-after.svg"
          alt="Illustration of Mexico and the United States with the present-day border.">
-    <img class="border-map-before" src="assets/map-after.svg"
-         alt="Illustration of Mexico and the United States before the war, showing Mexico extending farther north.">
-    <span class="border-map-divider" aria-hidden="true"></span>
+    <img class="border-map-top" src="assets/map-before.svg"
+         alt="Illustration of Mexico and the United States before the invasion.">
+    <span class="border-map-handle" aria-hidden="true"></span>
   </div>
 
-  <label for="border-map-slider">Drag to compare the borders</label>
-  <input id="border-map-slider" type="range" min="0" max="100" value="50">
-
   <figcaption>
+    Top: Before the invasion. Bottom: Present-day border.
     Illustrative maps, not to scale.
   </figcaption>
 </figure>
+
+<script>
+(() => {
+  const figure = document.querySelector('.border-map-vertical');
+  const map = figure.querySelector('.border-map-images');
+  const slider = figure.querySelector('#border-map-slider');
+  const handle = figure.querySelector('.border-map-handle');
+
+  function update() {
+    map.style.setProperty('--reveal', `${slider.value}%`);
+  }
+
+  function drag(event) {
+    const box = map.getBoundingClientRect();
+    slider.value = Math.round(
+      Math.max(0, Math.min(100, (event.clientY - box.top) / box.height * 100))
+    );
+    update();
+  }
+
+  slider.addEventListener('input', update);
+  handle.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    handle.setPointerCapture(event.pointerId);
+    drag(event);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (handle.hasPointerCapture(event.pointerId)) drag(event);
+  });
+
+  update();
+})();
+</script>
        
 
     <section class="state-atlas" aria-labelledby="state-atlas-title">
