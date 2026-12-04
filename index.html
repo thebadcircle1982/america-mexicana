@@ -283,9 +283,7 @@
     style="display: block; width: 100%;"
   ></object>
 
-  <figcaption id="growth-chart-value" aria-live="polite">
-    Hover over a bar or use Tab to see its population figure.
-  </figcaption>
+ <figcaption id="growth-chart-value" class="growth-tooltip" aria-live="polite" hidden></figcaption>
 </figure>
 
 <script>
@@ -322,10 +320,24 @@
       if (!bar) continue;
 
       const label = `${year}: ${value} people`;
-      const showValue = () => {
-        readout.textContent = label;
-      };
+const showValue = () => {
+  const figure = chart.closest('figure');
+  const figureBox = figure.getBoundingClientRect();
+  const chartBox = chart.getBoundingClientRect();
+  const barBox = bar.getBoundingClientRect();
 
+  readout.textContent = `${value} people`;
+  readout.hidden = false;
+
+  const left = chartBox.left + barBox.right - figureBox.left + 8;
+  const maxLeft = figure.clientWidth - readout.offsetWidth - 4;
+  const top = chartBox.top + barBox.top + barBox.height / 2 - figureBox.top;
+
+  readout.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+  readout.style.top = `${top}px`;
+};
+
+      
       bar.style.cursor = 'pointer';
       bar.setAttribute('tabindex', '0');
       bar.setAttribute('aria-label', label);
