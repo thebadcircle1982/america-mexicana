@@ -379,3 +379,61 @@ main h3,
   font: 700 1rem/1.2 var(--label);
   white-space: nowrap;
 }
+
+.border-map-vertical #border-map-slider {
+  display: block;
+  width: 100%;
+  margin: .5rem 0 1rem;
+}
+
+.border-map-vertical .border-map-images {
+  position: relative;
+  overflow: hidden;
+}
+
+.border-map-vertical .border-map-images img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.border-map-vertical .border-map-images .border-map-top {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  clip-path: inset(0 0 calc(100% - var(--reveal, 50%)) 0);
+}
+
+.border-map-handle {
+  position: absolute;
+  z-index: 2;
+  top: clamp(12px, var(--reveal, 50%), calc(100% - 12px));
+  left: 0;
+  right: 0;
+  height: 40px;
+  transform: translateY(-50%);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.border-map-handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 2px solid #126349;
+}
+
+.border-map-handle::after {
+  content: "↕";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: .2rem .6rem;
+  border: 2px solid #126349;
+  border-radius: 999px;
+  background: #f6f0e6;
+  color: #126349;
+}
