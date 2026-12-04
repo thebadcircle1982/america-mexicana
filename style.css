@@ -361,3 +361,21 @@ main h3,
   width: 100%;
   height: auto;
 }
+
+.growth-chart-desktop {
+  position: relative;
+}
+
+.growth-tooltip {
+  position: absolute;
+  z-index: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+  margin: 0;
+  padding: .3rem .5rem;
+  background: #F6F0E6;
+  color: #126349;
+  border: 1px solid #126349;
+  font: 700 1rem/1.2 var(--label);
+  white-space: nowrap;
+}
