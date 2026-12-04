@@ -231,11 +231,8 @@
   </details>
 </figure>
 
-   </script>
-
-    <figure class="growth-chart-desktop">
-      <object
-        id="growth-chart-svg"
+  <section class="chapter" id="growth" aria-labelledby="growth-title">
+  <div class="wrap">
     <p class="label">02 / Population growth</p>
     <h2 id="growth-title">Growing Across Generations</h2>
 
@@ -243,70 +240,63 @@
 
     <p>Hover over or tap a bar to see the population for that year.</p>
 
-   
+    <figure class="growth-chart-desktop">
+      <object
+        id="growth-chart-svg"
+        data="assets/growth-chart-mobile.svg"
+        type="image/svg+xml"
+        aria-label="Mexican-origin population in the United States, 1910 to 2025"
+        style="display: block; width: 100%;"
+      ></object>
+    </figure>
+  </div>
+</section>
+
 <script>
-  (() => {
-    const card = document.querySelector('#lincoln-card');
-    if (!card || !('IntersectionObserver' in window) ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+(() => {
+  const card = document.querySelector('#lincoln-card');
+  if (!card || !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
 
-      card.animate(
-        [
-          { opacity: 0, transform: 'translateY(28px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ],
-        { duration: 500, easing: 'ease-out' }
-      );
+    card.animate(
+      [
+        { opacity: 0, transform: 'translateY(28px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ],
+      { duration: 500, easing: 'ease-out' }
+    );
 
-      observer.disconnect();
-    });
+    observer.disconnect();
+  });
 
-    observer.observe(card);
-  })();
+  observer.observe(card);
+})();
 </script>
 
 <script>
-  (() => {
-    const slider = document.querySelector('#border-map-slider');
-    const images = document.querySelector('.border-map-images');
+(() => {
+  const slider = document.querySelector('#border-map-slider');
+  const images = document.querySelector('.border-map-images');
+  if (!slider || !images) return;
 
-    function updateMap() {
-      images.style.setProperty('--reveal', `${slider.value}%`);
-    }
+  function updateMap() {
+    images.style.setProperty('--reveal', `${slider.value}%`);
+  }
 
-    slider.addEventListener('input', updateMap);
-    updateMap();
-  })();
-
-      </div>
-    </section>
-
-    
-    <section class="chapter" id="growth" aria-labelledby="growth-title">
-      <div class="wrap split">
-       <figure class="growth-chart-desktop">
-  <object
-    id="growth-chart-svg"
-    data="assets/growth-chart-mobile.svg"
-    type="image/svg+xml"
-    aria-label="Mexican-origin population in the United States, 1910 to 2025"
-    style="display: block; width: 100%;"
-  ></object>
-
- <figcaption id="growth-chart-value" class="growth-tooltip" aria-live="polite" hidden></figcaption>
-
+  slider.addEventListener('input', updateMap);
+  updateMap();
+})();
+</script>
 
 <script>
 (() => {
   const chart = document.getElementById('growth-chart-svg');
   const figure = chart?.closest('figure');
-  const oldReadout = document.getElementById('growth-chart-value');
-
   if (!chart || !figure) return;
-  if (oldReadout) oldReadout.hidden = true;
+
   if (getComputedStyle(figure).position === 'static') {
     figure.style.position = 'relative';
   }
@@ -411,9 +401,6 @@
   setUpBars();
 })();
 </script>
-         </figure>
-          </div>
-    </section>
 
     <section class="chapter origins" id="origins" aria-labelledby="origins-title">
       <div class="wrap split">
