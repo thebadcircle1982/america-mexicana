@@ -350,19 +350,14 @@ main h3,
 }
 
 .growth-chart-desktop {
-  display: none;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
 }
 
-@media (min-width: 768px) {
-  .growth-chart-desktop {
-    display: block;
-    max-width: 420px;
-    margin: 0 auto;
-  }
-
-  .growth-chart-desktop img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
+.growth-chart-desktop object {
+  display: block;
+  width: 100%;
+  height: auto;
 }
