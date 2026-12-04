@@ -289,7 +289,14 @@
 <script>
 (() => {
   const chart = document.getElementById('growth-chart-svg');
-  const readout = document.getElementById('growth-chart-value');
+  const figure = chart?.closest('figure');
+  const oldReadout = document.getElementById('growth-chart-value');
+
+  if (!chart || !figure) return;
+  if (oldReadout) oldReadout.hidden = true;
+  if (getComputedStyle(figure).position === 'static') {
+    figure.style.position = 'relative';
+  }
 
   const population = {
     1910: '385,000',
@@ -307,47 +314,87 @@
     2025: 'about 41,800,000'
   };
 
-  const initialized = new WeakSet();
+  let activeSvg;
+  let labels = [];
+
+  function positionLabel(bar, tag) {
+    if (tag.hidden) return;
+
+    const figureBox = figure.getBoundingClientRect();
+    const chartBox = chart.getBoundingClientRect();
+    const barBox = bar.getBoundingClientRect();
+
+    const left = chartBox.left + barBox.right - figureBox.left + 8;
+    const maxLeft = figure.clientWidth - tag.offsetWidth - 4;
+    const top = chartBox.top + barBox.top + barBox.height / 2 - figureBox.top;
+
+    tag.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
+    tag.style.top = `${top}px`;
+  }
 
   function setUpBars() {
     const svg = chart.contentDocument;
-    if (!svg || svg.documentElement?.localName !== 'svg') return;
-    if (initialized.has(svg)) return;
-    initialized.add(svg);
+    if (!svg || svg.documentElement?.localName !== 'svg' || svg === activeSvg) return;
+
+    labels.forEach(({ tag }) => tag.remove());
+    labels = [];
+    activeSvg = svg;
 
     for (const [year, value] of Object.entries(population)) {
       const bar = svg.getElementById(`bar-${year}`);
       if (!bar) continue;
 
-      const label = `${year}: ${value} people`;
-const showValue = () => {
-  const figure = chart.closest('figure');
-  const figureBox = figure.getBoundingClientRect();
-  const chartBox = chart.getBoundingClientRect();
-  const barBox = bar.getBoundingClientRect();
+      const tag = document.createElement('span');
+      tag.hidden = true;
+      tag.textContent = `${value} people`;
+      tag.setAttribute('aria-hidden', 'true');
+      tag.style.cssText = `
+        position: absolute;
+        z-index: 2;
+        transform: translateY(-50%);
+        pointer-events: none;
+        padding: .3rem .5rem;
+        background: #F6F0E6;
+        color: #126349;
+        border: 1px solid #126349;
+        font: 700 1rem/1.2 var(--label, sans-serif);
+        white-space: nowrap;
+      `;
+      figure.appendChild(tag);
+      labels.push({ bar, tag });
 
-  readout.textContent = `${value} people`;
-  readout.hidden = false;
+      function toggleLabel() {
+        tag.hidden = !tag.hidden;
+        bar.setAttribute('aria-pressed', String(!tag.hidden));
+        positionLabel(bar, tag);
+      }
 
-  const left = chartBox.left + barBox.right - figureBox.left + 8;
-  const maxLeft = figure.clientWidth - readout.offsetWidth - 4;
-  const top = chartBox.top + barBox.top + barBox.height / 2 - figureBox.top;
-
-  readout.style.left = `${Math.max(4, Math.min(left, maxLeft))}px`;
-  readout.style.top = `${top}px`;
-};
-
-      
       bar.style.cursor = 'pointer';
       bar.setAttribute('tabindex', '0');
-      bar.setAttribute('aria-label', label);
-      bar.addEventListener('pointerenter', showValue);
-      bar.addEventListener('focus', showValue);
-      bar.addEventListener('click', showValue);
+      bar.setAttribute('role', 'button');
+      bar.setAttribute('aria-label', `${year}: ${value} people`);
+      bar.setAttribute('aria-pressed', 'false');
+
+      bar.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') toggleLabel();
+      });
+
+      bar.addEventListener('pointerup', (event) => {
+        if (event.pointerType !== 'mouse') toggleLabel();
+      });
+
+      bar.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) toggleLabel();
+      });
     }
   }
 
   chart.addEventListener('load', setUpBars);
+  window.addEventListener('resize', () => {
+    labels.forEach(({ bar, tag }) => positionLabel(bar, tag));
+  });
   setUpBars();
 })();
 </script>
