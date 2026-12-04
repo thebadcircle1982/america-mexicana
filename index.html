@@ -274,24 +274,71 @@
     
     <section class="chapter" id="growth" aria-labelledby="growth-title">
       <div class="wrap split">
-        <div>
-          <p class="label">02 / Population growth</p>
-          <h2 id="growth-title">Growing Across Generations</h2>
-          <p>Most of the growth in the Mexican-origin population between 2000 and 2021 was among people born in the United States.</p>
-        </div>
-        <figure>
-          <table>
-            <caption>Mexican-origin population in the U.S. (millions)</caption>
-            <thead><tr><th scope="col">Year</th><th scope="col">U.S.-born</th><th scope="col">Foreign-born</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">2000</th><td>12.2</td><td>8.7</td></tr>
-              <tr><th scope="row">2010</th><td>21.2</td><td>11.7</td></tr>
-              <tr><th scope="row">2021</th><td>26.6</td><td>10.7</td></tr>
-            </tbody>
-          </table>
-          <figcaption>Three snapshots for the draft. <a href="#pew-growth">Source: Pew Research Center</a>.</figcaption>
-        </figure>
-      </div>
+       <figure class="growth-chart-desktop">
+  <object
+    id="growth-chart-svg"
+    data="assets/growth-chart-mobile.svg"
+    type="image/svg+xml"
+    aria-label="Mexican-origin population in the United States, 1910 to 2025"
+    style="display: block; width: 100%;"
+  ></object>
+
+  <figcaption id="growth-chart-value" aria-live="polite">
+    Hover over a bar or use Tab to see its population figure.
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+  const chart = document.getElementById('growth-chart-svg');
+  const readout = document.getElementById('growth-chart-value');
+
+  const population = {
+    1910: '385,000',
+    1920: '740,000',
+    1930: '1,423,000',
+    1940: '1,077,000',
+    1950: '1,346,000',
+    1960: '1,736,000',
+    1970: '4,532,000',
+    1980: '8,740,000',
+    1990: '13,393,000',
+    2000: '21,207,000',
+    2010: 'about 32,900,000',
+    2020: 'about 38,800,000',
+    2025: 'about 41,800,000'
+  };
+
+  const initialized = new WeakSet();
+
+  function setUpBars() {
+    const svg = chart.contentDocument;
+    if (!svg || svg.documentElement?.localName !== 'svg') return;
+    if (initialized.has(svg)) return;
+    initialized.add(svg);
+
+    for (const [year, value] of Object.entries(population)) {
+      const bar = svg.getElementById(`bar-${year}`);
+      if (!bar) continue;
+
+      const label = `${year}: ${value} people`;
+      const showValue = () => {
+        readout.textContent = label;
+      };
+
+      bar.style.cursor = 'pointer';
+      bar.setAttribute('tabindex', '0');
+      bar.setAttribute('aria-label', label);
+      bar.addEventListener('pointerenter', showValue);
+      bar.addEventListener('focus', showValue);
+      bar.addEventListener('click', showValue);
+    }
+  }
+
+  chart.addEventListener('load', setUpBars);
+  setUpBars();
+})();
+</script>
     </section>
 
     <section class="chapter origins" id="origins" aria-labelledby="origins-title">
