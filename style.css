@@ -342,3 +342,9 @@ main h3,
 .hero-title-image {
   margin-inline: auto;
 }
+
+.nav-title-image {
+  display: block;
+  width: 8rem;
+  height: auto;
+}
