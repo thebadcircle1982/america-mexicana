@@ -252,6 +252,106 @@
   </div>
 </section>
 
+               <figure style="max-width: 520px; margin: 2rem auto 0;">
+  <h3>Mexican-origin population in the U.S. by birthplace, 2021</h3>
+  <p>Hover over or tap a slice to enlarge its label.</p>
+
+  <object
+    id="birthplace-chart"
+    data="assets/population-by-birthplace-2021.svg"
+    type="image/svg+xml"
+    aria-label="2021 pie chart: 71% U.S.-born and 29% foreign-born"
+    style="display: block; width: 100%;"
+  >71% U.S.-born (26.6 million); 29% foreign-born (10.7 million).</object>
+
+  <figcaption>
+    Source: <a href="https://www.pewresearch.org/chart/us-hispanics-mexican-origin-population/">Pew Research Center</a>
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+  const chart = document.getElementById('birthplace-chart');
+  let activeSvg;
+
+  function setup() {
+    const svg = chart.contentDocument;
+    if (svg?.documentElement.localName !== 'svg' || svg === activeSvg) return;
+    activeSvg = svg;
+
+    const slices = [
+      ['us-born', 'U.S.-born: 71%, 26.6 million people'],
+      ['foreign-born', 'Foreign-born: 29%, 10.7 million people']
+    ].map(([id, description]) => ({
+      slice: svg.getElementById(`slice-${id}`),
+      label: svg.getElementById(`label-${id}`),
+      description
+    })).filter(({ slice, label }) => slice && label);
+
+    let selected = null;
+    let hovered = null;
+    let focused = null;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function update() {
+      const active = hovered || focused || selected;
+      for (const item of slices) {
+        item.label.style.scale = item === active ? '1.1' : '1';
+        item.slice.setAttribute('aria-pressed', String(item === selected));
+      }
+    }
+
+    for (const item of slices) {
+      const { slice, label, description } = item;
+      label.style.pointerEvents = 'none';
+      label.style.transformBox = 'fill-box';
+      label.style.transformOrigin = 'center';
+      if (!reduceMotion) label.style.transition = 'scale 160ms ease';
+
+      slice.style.cursor = 'pointer';
+      slice.setAttribute('tabindex', '0');
+      slice.setAttribute('role', 'button');
+      slice.setAttribute('aria-label', description);
+
+      function toggle() {
+        selected = selected === item ? null : item;
+        update();
+      }
+
+      slice.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') {
+          hovered = item;
+          update();
+        }
+      });
+      slice.addEventListener('pointerleave', () => {
+        if (hovered === item) hovered = null;
+        update();
+      });
+      slice.addEventListener('focus', () => {
+        if (slice.matches(':focus-visible')) focused = item;
+        update();
+      });
+      slice.addEventListener('blur', () => {
+        if (focused === item) focused = null;
+        update();
+      });
+      slice.addEventListener('click', toggle);
+      slice.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      });
+    }
+
+    update();
+  }
+
+  chart.addEventListener('load', setup);
+  setup();
+})();
+</script>
+
 <script>
 (() => {
   const card = document.querySelector('#lincoln-card');
@@ -402,105 +502,7 @@
 })();
 </script>
 
-        <figure style="max-width: 520px; margin: 2rem auto 0;">
-  <h3>Mexican-origin population in the U.S. by birthplace, 2021</h3>
-  <p>Hover over or tap a slice to enlarge its label.</p>
-
-  <object
-    id="birthplace-chart"
-    data="assets/population-by-birthplace-2021.svg"
-    type="image/svg+xml"
-    aria-label="2021 pie chart: 71% U.S.-born and 29% foreign-born"
-    style="display: block; width: 100%;"
-  >71% U.S.-born (26.6 million); 29% foreign-born (10.7 million).</object>
-
-  <figcaption>
-    Source: <a href="https://www.pewresearch.org/chart/us-hispanics-mexican-origin-population/">Pew Research Center</a>
-  </figcaption>
-</figure>
-
-<script>
-(() => {
-  const chart = document.getElementById('birthplace-chart');
-  let activeSvg;
-
-  function setup() {
-    const svg = chart.contentDocument;
-    if (svg?.documentElement.localName !== 'svg' || svg === activeSvg) return;
-    activeSvg = svg;
-
-    const slices = [
-      ['us-born', 'U.S.-born: 71%, 26.6 million people'],
-      ['foreign-born', 'Foreign-born: 29%, 10.7 million people']
-    ].map(([id, description]) => ({
-      slice: svg.getElementById(`slice-${id}`),
-      label: svg.getElementById(`label-${id}`),
-      description
-    })).filter(({ slice, label }) => slice && label);
-
-    let selected = null;
-    let hovered = null;
-    let focused = null;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function update() {
-      const active = hovered || focused || selected;
-      for (const item of slices) {
-        item.label.style.scale = item === active ? '1.1' : '1';
-        item.slice.setAttribute('aria-pressed', String(item === selected));
-      }
-    }
-
-    for (const item of slices) {
-      const { slice, label, description } = item;
-      label.style.pointerEvents = 'none';
-      label.style.transformBox = 'fill-box';
-      label.style.transformOrigin = 'center';
-      if (!reduceMotion) label.style.transition = 'scale 160ms ease';
-
-      slice.style.cursor = 'pointer';
-      slice.setAttribute('tabindex', '0');
-      slice.setAttribute('role', 'button');
-      slice.setAttribute('aria-label', description);
-
-      function toggle() {
-        selected = selected === item ? null : item;
-        update();
-      }
-
-      slice.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse') {
-          hovered = item;
-          update();
-        }
-      });
-      slice.addEventListener('pointerleave', () => {
-        if (hovered === item) hovered = null;
-        update();
-      });
-      slice.addEventListener('focus', () => {
-        if (slice.matches(':focus-visible')) focused = item;
-        update();
-      });
-      slice.addEventListener('blur', () => {
-        if (focused === item) focused = null;
-        update();
-      });
-      slice.addEventListener('click', toggle);
-      slice.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        if (!event.repeat) toggle();
-      });
-    }
-
-    update();
-  }
-
-  chart.addEventListener('load', setup);
-  setup();
-})();
-</script>
+ 
 
     <section class="chapter origins" id="origins" aria-labelledby="origins-title">
       <div class="wrap split">
