@@ -568,9 +568,12 @@
          style="width: 100%; height: auto;">
   </object>
 
-  <p id="us-population-readout" aria-live="polite" style="min-height: 3em;">
-    Tap a circle to see its population and percentage.
-  </p>
+<p id="us-population-readout" role="status" hidden
+   style="position:absolute; z-index:2; margin:0; padding:.3rem .5rem;
+          max-width:calc(100% - 16px); pointer-events:none;
+          background:#f6f0e6; color:#126349; border:1px solid #126349;
+          font:700 1rem/1.2 var(--label, sans-serif);">
+</p>
   <button id="us-population-reset" type="button" hidden>Reset layout</button>
 
   <figcaption>
@@ -588,7 +591,8 @@
   const chart = document.getElementById('us-population-svg');
   const readout = document.getElementById('us-population-readout');
   const reset = document.getElementById('us-population-reset');
-  const prompt = readout.textContent.trim();
+ const figure = chart.closest('figure');
+figure.style.position = 'relative';
 
   const groups = {
     white:       ['White', '191,382,624', '56.27'],
@@ -605,7 +609,7 @@
 
   reset.addEventListener('click', () => {
     movers.forEach(move => move.removeAttribute('transform'));
-    readout.textContent = prompt;
+    readout.hidden = true;
   });
 
   function setup() {
@@ -633,7 +637,28 @@
       movers.push(move);
 
       const description = `${name} — ${count} people · ${percent}% of the U.S. population`;
-      const show = () => { readout.textContent = description; };
+     const show = () => {
+  const box = figure.getBoundingClientRect();
+  const chartBox = chart.getBoundingClientRect();
+  const circle = group.getBoundingClientRect();
+
+  readout.textContent = `${name} · ${count} people · ${percent}%`;
+  readout.hidden = false;
+
+  const center = chartBox.left + circle.left + circle.width / 2 - box.left;
+  const left = Math.max(8, Math.min(
+    center - readout.offsetWidth / 2,
+    figure.clientWidth - readout.offsetWidth - 8
+  ));
+
+  const above = chartBox.top + circle.top - box.top - readout.offsetHeight - 6;
+  const top = above >= chartBox.top - box.top
+    ? above
+    : chartBox.top + circle.bottom - box.top + 6;
+
+  readout.style.left = `${left}px`;
+  readout.style.top = `${top}px`;
+};
 
       group.style.cursor = 'grab';
       group.style.touchAction = 'none';
@@ -743,6 +768,7 @@ lastMotion = {
         let dy = event.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 6) return;
         drag.moved = true;
+        readout.hidden = true;
         const now = performance.now();
 const elapsed = Math.max(8, now - lastMotion.time);
 const cap = speed => Math.max(-1.6, Math.min(1.6, speed));
