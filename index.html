@@ -550,6 +550,165 @@
           <h2 id="origins-title">More Than Half</h2>
           <p>In 2024, people of Mexican origin made up more than half of the U.S. Latino population. That includes people born in the United States as well as immigrants.</p>
         </div>
+----------------------------------CIRCLES ETNIC------------------------------------
+<figure class="us-population-circles"
+        style="grid-column: 1 / -1; width: 100%; max-width: 390px; margin: 2rem auto;">
+  <h3>Who Makes Up the U.S. Population?</h3>
+  <p>2024 estimates. Tap a circle for its numbers, or drag it to move it.</p>
+
+  <object id="us-population-svg"
+          data="assets/us-population-circles-2024.svg"
+          type="image/svg+xml"
+          aria-label="Interactive circles showing the U.S. population in 2024"
+          style="display: block; width: 100%; aspect-ratio: 390 / 760;">
+    <img src="assets/us-population-circles-2024.svg"
+         alt="U.S. population groups shown as circles sized by population"
+         style="width: 100%; height: auto;">
+  </object>
+
+  <p id="us-population-readout" aria-live="polite" style="min-height: 3em;">
+    Tap a circle to see its population and percentage.
+  </p>
+  <button id="us-population-reset" type="button" hidden>Reset layout</button>
+
+  <figcaption>
+    Source: <a href="https://data.census.gov/table/ACSDT1Y2024.B03002?g=010XX00US">
+      U.S. Census Bureau, 2024 American Community Survey, Table B03002
+    </a>.
+    Latino includes people of any race. All other circles show non-Hispanic residents.
+    The Indigenous peoples circle combines the American Indian and Alaska Native alone
+    and Native Hawaiian and Other Pacific Islander alone categories.
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+  const chart = document.getElementById('us-population-svg');
+  const readout = document.getElementById('us-population-readout');
+  const reset = document.getElementById('us-population-reset');
+  const prompt = readout.textContent.trim();
+
+  const groups = {
+    white:       ['White', '191,382,624', '56.27'],
+    latino:      ['Latino', '68,013,553', '20.00'],
+    black:       ['Black', '39,959,479', '11.75'],
+    asian:       ['Asian', '21,036,558', '6.19'],
+    multiracial: ['Multiracial', '15,515,949', '4.56'],
+    native:      ['Indigenous peoples', '2,349,938', '0.69'],
+    other:       ['Other', '1,852,889', '0.54']
+  };
+
+  const initialized = new WeakSet();
+  let movers = [];
+
+  reset.addEventListener('click', () => {
+    movers.forEach(move => move.removeAttribute('transform'));
+    readout.textContent = prompt;
+  });
+
+  function setup() {
+    const svg = chart.contentDocument;
+    if (!svg || svg.documentElement?.localName !== 'svg' ||
+        initialized.has(svg)) return;
+
+    const frame = svg.getElementById('etnic');
+    if (!frame) {
+      readout.textContent = 'The SVG frame ID “etnic” was not found.';
+      return;
+    }
+
+    initialized.add(svg);
+    movers = [];
+
+    for (const [id, [name, count, percent]] of Object.entries(groups)) {
+      const group = svg.getElementById(id);
+      if (!group) continue;
+
+      // Move a wrapper so Illustrator's original transforms stay intact.
+      const move = svg.createElementNS('http://www.w3.org/2000/svg', 'g');
+      group.before(move);
+      move.appendChild(group);
+      movers.push(move);
+
+      const description = `${name} — ${count} people · ${percent}% of the U.S. population`;
+      const show = () => { readout.textContent = description; };
+
+      group.style.cursor = 'grab';
+      group.style.touchAction = 'none';
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('role', 'button');
+      group.setAttribute('aria-label', description);
+
+      let drag = null;
+
+      group.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+
+        const matrix = move.parentNode.getScreenCTM();
+        if (!matrix) return;
+
+        drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          bounds: group.getBoundingClientRect(),
+          frame: frame.getBoundingClientRect(),
+          inverse: matrix.inverse(),
+          original: move.transform.baseVal.getItem(0)?.matrix,
+          moved: false
+        };
+
+        group.setPointerCapture(event.pointerId);
+      });
+
+      group.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+
+        let dx = event.clientX - drag.x;
+        let dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        drag.moved = true;
+        group.style.cursor = 'grabbing';
+
+        dx = Math.max(drag.frame.left - drag.bounds.left,
+             Math.min(dx, drag.frame.right - drag.bounds.right));
+        dy = Math.max(drag.frame.top - drag.bounds.top,
+             Math.min(dy, drag.frame.bottom - drag.bounds.bottom));
+
+        const { a, b, c, d } = drag.inverse;
+        const x = (drag.original?.e ?? 0) + a * dx + c * dy;
+        const y = (drag.original?.f ?? 0) + b * dx + d * dy;
+        move.setAttribute('transform', `translate(${x} ${y})`);
+      });
+
+      group.addEventListener('pointerup', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        if (!drag.moved) show();
+        drag = null;
+        group.style.cursor = 'grab';
+      });
+
+      group.addEventListener('lostpointercapture', () => {
+        drag = null;
+        group.style.cursor = 'grab';
+      });
+
+      group.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        show();
+      });
+    }
+
+    reset.hidden = movers.length === 0;
+  }
+
+  chart.addEventListener('load', setup);
+  setup();
+})();
+</script>
+-----------------------------------CIRCLES ETNIC END-------------------------------
+        
         <figure>
           <div class="big-number" aria-hidden="true">57%</div>
           <figcaption>57% of U.S. Latinos were of Mexican origin in 2024. <a href="#pew-origins">Source: Pew Research Center</a>.</figcaption>
