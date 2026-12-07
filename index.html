@@ -642,9 +642,77 @@
       group.setAttribute('aria-label', description);
 
       let drag = null;
+      let bounceFrame = 0;
+let lastMotion = null;
+
+function stopBounce() {
+  cancelAnimationFrame(bounceFrame);
+  bounceFrame = 0;
+}
+
+reset.addEventListener('click', stopBounce);
+
+function bounce() {
+  if (!lastMotion || performance.now() - lastMotion.time > 90 ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let { vx, vy } = lastMotion;
+  const bounds = group.getBoundingClientRect();
+  const wall = frame.getBoundingClientRect();
+  const matrix = move.parentNode.getScreenCTM();
+  if (!matrix || bounds.width >= wall.width || bounds.height >= wall.height) return;
+
+  const { a, b, c, d } = matrix.inverse();
+  const transforms = move.transform.baseVal;
+  const start = transforms.numberOfItems ? transforms.getItem(0).matrix : null;
+  const startX = start?.e ?? 0;
+  const startY = start?.f ?? 0;
+  let x = 0, y = 0;
+  let previous = performance.now();
+
+  function step(now) {
+    const dt = Math.min(now - previous, 32);
+    previous = now;
+    x += vx * dt;
+    y += vy * dt;
+
+    const left = wall.left - bounds.left;
+    const right = wall.right - bounds.right;
+    const top = wall.top - bounds.top;
+    const bottom = wall.bottom - bounds.bottom;
+
+    if (x < left || x > right) {
+      x = Math.max(left, Math.min(x, right));
+      vx *= -0.72;
+    }
+    if (y < top || y > bottom) {
+      y = Math.max(top, Math.min(y, bottom));
+      vy *= -0.72;
+    }
+
+    move.setAttribute('transform',
+      `translate(${startX + a * x + c * y} ${startY + b * x + d * y})`);
+
+    const friction = Math.pow(0.96, dt / 16);
+    vx *= friction;
+    vy *= friction;
+    if (Math.hypot(vx, vy) > 0.025) {
+      bounceFrame = requestAnimationFrame(step);
+    }
+  }
+
+  if (Math.hypot(vx, vy) > 0.08) {
+    bounceFrame = requestAnimationFrame(step);
+  }
+}
 
  group.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
+   stopBounce();
+lastMotion = {
+  x: event.clientX, y: event.clientY,
+  time: performance.now(), vx: 0, vy: 0
+};
 
   const matrix = move.parentNode.getScreenCTM();
   if (!matrix) return;
@@ -675,6 +743,16 @@
         let dy = event.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 6) return;
         drag.moved = true;
+        const now = performance.now();
+const elapsed = Math.max(8, now - lastMotion.time);
+const cap = speed => Math.max(-1.6, Math.min(1.6, speed));
+lastMotion = {
+  x: event.clientX,
+  y: event.clientY,
+  time: now,
+  vx: cap((event.clientX - lastMotion.x) / elapsed),
+  vy: cap((event.clientY - lastMotion.y) / elapsed)
+};
         group.style.cursor = 'grabbing';
 
         dx = Math.max(drag.frame.left - drag.bounds.left,
@@ -691,6 +769,8 @@
       group.addEventListener('pointerup', event => {
         if (!drag || event.pointerId !== drag.id) return;
         if (!drag.moved) show();
+        if (!drag.moved) show();
+else bounce();
         drag = null;
         group.style.cursor = 'grab';
       });
