@@ -643,31 +643,30 @@
 
       let drag = null;
 
-      group.addEventListener('pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0) return;
+ group.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
 
-        const matrix = move.parentNode.getScreenCTM();
-        if (!matrix) return;
+  const matrix = move.parentNode.getScreenCTM();
+  if (!matrix) return;
 
-        drag = {
-          id: event.pointerId,
-          x: event.clientX,
-          y: event.clientY,
-          bounds: group.getBoundingClientRect(),
-          frame: frame.getBoundingClientRect(),
-          inverse: matrix.inverse(),
-        original: move.transform.baseVal.numberOfItems     <!-- CHANGE -->
-  ? {
-      e: move.transform.baseVal.getItem(0).matrix.e,
-      f: move.transform.baseVal.getItem(0).matrix.f
-    }
-  : null,
-          moved: false
-        };
-    
+  const transforms = move.transform.baseVal;
+  const current = transforms.numberOfItems
+    ? transforms.getItem(0).matrix
+    : null;
 
-        group.setPointerCapture(event.pointerId);
-      });
+  drag = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    bounds: group.getBoundingClientRect(),
+    frame: frame.getBoundingClientRect(),
+    inverse: matrix.inverse(),
+    original: current ? { e: current.e, f: current.f } : null,
+    moved: false
+  };
+
+  group.setPointerCapture(event.pointerId);
+});
 
       group.addEventListener('pointermove', event => {
         if (!drag || event.pointerId !== drag.id) return;
