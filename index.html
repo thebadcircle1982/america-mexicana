@@ -654,9 +654,15 @@
           bounds: group.getBoundingClientRect(),
           frame: frame.getBoundingClientRect(),
           inverse: matrix.inverse(),
-          original: move.transform.baseVal.getItem(0)?.matrix,
+        original: move.transform.baseVal.numberOfItems     <!-- CHANGE -->
+  ? {
+      e: move.transform.baseVal.getItem(0).matrix.e,
+      f: move.transform.baseVal.getItem(0).matrix.f
+    }
+  : null,
           moved: false
         };
+        ---------------------  <!-- CHANGE -->
 
         group.setPointerCapture(event.pointerId);
       });
