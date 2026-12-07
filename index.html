@@ -822,6 +822,234 @@ else bounce();
 </script>
  
         <!-- etnic end -->
+
+        <!-- Latino origins chart -->
+<figure id="latino-origins-chart"
+        style="position:relative; grid-column:1 / -1; width:100%;
+               max-width:390px; margin:2rem auto;">
+  <h3>U.S. Latino Population by Origin, 2024</h3>
+  <p>Tap a circle for its numbers, or flick it to bounce it off the frame.</p>
+
+  <object id="latino-origins-svg"
+          data="assets/us-latino-origins-2024.svg"
+          type="image/svg+xml"
+          aria-label="Circle chart showing selected Latino origin groups"
+          style="display:block; width:100%; aspect-ratio:390 / 760;">
+    <img src="assets/us-latino-origins-2024.svg"
+         alt="Selected U.S. Latino origin groups, with circles sized by population"
+         style="width:100%; height:auto;">
+  </object>
+
+  <p id="latino-origins-tag" role="status" hidden
+     style="position:absolute; z-index:2; margin:0; padding:.3rem .5rem;
+            max-width:calc(100% - 16px); pointer-events:none;
+            background:#f6f0e6; color:#126349; border:1px solid #126349;
+            font:700 1rem/1.2 var(--label, sans-serif);"></p>
+
+  <button id="latino-origins-reset" type="button" hidden>Reset layout</button>
+  <figcaption>
+    Selected origin groups. Percentages are shares of all 68 million
+    U.S. Hispanic or Latino residents, not just the groups shown.
+    Source: <a href="https://data.census.gov/table/ACSDT1Y2024.B03001?g=010XX00US">
+      U.S. Census Bureau, 2024 American Community Survey, Table B03001
+    </a>.
+  </figcaption>
+</figure>
+
+<script>
+(() => {
+  const figure = document.getElementById('latino-origins-chart');
+  const chart = document.getElementById('latino-origins-svg');
+  const tag = document.getElementById('latino-origins-tag');
+  const reset = document.getElementById('latino-origins-reset');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const data = {
+    mexico:            ['Mexican', '38,990,058', '57.33'],
+    puertorico:        ['Puerto Rican', '6,110,356', '8.98'],
+    cuba:              ['Cuban', '2,948,426', '4.34'],
+    salvador:          ['Salvadoran', '2,767,861', '4.07'],
+    guatemala:         ['Guatemalan', '2,174,242', '3.20'],
+    dominicanrepublic: ['Dominican', '2,539,893', '3.73'],
+    colombia:          ['Colombian', '1,765,862', '2.60'],
+    venezuela:         ['Venezuelan', '1,168,271', '1.72']
+  };
+
+  let activeSvg;
+  let resetters = [];
+  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+
+  reset.addEventListener('click', () => {
+    resetters.forEach(restore => restore());
+    tag.hidden = true;
+  });
+
+  window.addEventListener('resize', () => {
+    tag.hidden = true;
+  });
+
+  function setup() {
+    const svg = chart.contentDocument;
+    if (svg?.documentElement?.localName !== 'svg' || svg === activeSvg) return;
+    const frame = svg.getElementById('latinos');
+    if (!frame) return;
+
+    activeSvg = svg;
+    resetters = [];
+
+    for (const [id, [name, count, share]] of Object.entries(data)) {
+      const group = svg.getElementById(id);
+      if (!group) continue;
+
+      const mover = svg.createElementNS('http://www.w3.org/2000/svg', 'g');
+      group.before(mover);
+      mover.appendChild(group);
+
+      let x = 0, y = 0, animation = 0, drag = null;
+      const paint = () => mover.setAttribute('transform', `translate(${x} ${y})`);
+      const stop = () => cancelAnimationFrame(animation);
+      const description = `${name} · ${count} people · ${share}%`;
+
+      group.style.cursor = 'grab';
+      group.style.touchAction = 'none';
+      group.style.userSelect = 'none';
+      group.setAttribute('tabindex', '0');
+      group.setAttribute('role', 'button');
+      group.setAttribute('aria-label', `${description} of U.S. Latinos`);
+
+      resetters.push(() => {
+        stop();
+        drag = null;
+        x = y = 0;
+        paint();
+        group.style.cursor = 'grab';
+      });
+
+      function show() {
+        stop();
+        const box = figure.getBoundingClientRect();
+        const object = chart.getBoundingClientRect();
+        const circle = group.getBoundingClientRect();
+        tag.hidden = false;
+        tag.textContent = description;
+
+        const center = object.left + circle.left + circle.width / 2 - box.left;
+        const above = object.top + circle.top - box.top - tag.offsetHeight - 6;
+        tag.style.left = `${clamp(center - tag.offsetWidth / 2, 8,
+          figure.clientWidth - tag.offsetWidth - 8)}px`;
+        tag.style.top = `${above >= object.top - box.top
+          ? above : object.top + circle.bottom - box.top + 6}px`;
+      }
+
+      function movement() {
+        const matrix = mover.parentNode.getScreenCTM();
+        if (!matrix) return;
+        const { a, b, c, d } = matrix.inverse();
+        const wall = frame.getBoundingClientRect();
+        const ball = group.getBoundingClientRect();
+        const startX = x, startY = y;
+        return {
+          left: wall.left - ball.left, right: wall.right - ball.right,
+          top: wall.top - ball.top, bottom: wall.bottom - ball.bottom,
+          place(dx, dy) {
+            x = startX + a * dx + c * dy;
+            y = startY + b * dx + d * dy;
+            paint();
+          }
+        };
+      }
+
+      group.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        stop();
+        const bounds = movement();
+        if (!bounds) return;
+        drag = {
+          id: event.pointerId, bounds, moved: false,
+          x: event.clientX, y: event.clientY,
+          lastX: event.clientX, lastY: event.clientY,
+          time: performance.now(), vx: 0, vy: 0
+        };
+        group.setPointerCapture(event.pointerId);
+      });
+
+      group.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+
+        drag.moved = true;
+        tag.hidden = true;
+        group.style.cursor = 'grabbing';
+        const now = performance.now();
+        const dt = Math.max(8, now - drag.time);
+        drag.vx = clamp((event.clientX - drag.lastX) / dt, -1.6, 1.6);
+        drag.vy = clamp((event.clientY - drag.lastY) / dt, -1.6, 1.6);
+        drag.lastX = event.clientX;
+        drag.lastY = event.clientY;
+        drag.time = now;
+
+        const b = drag.bounds;
+        b.place(clamp(dx, b.left, b.right), clamp(dy, b.top, b.bottom));
+      });
+
+      group.addEventListener('pointerup', event => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const last = drag;
+        drag = null;
+        group.style.cursor = 'grab';
+        if (!last.moved) return show();
+        if (reduceMotion.matches || performance.now() - last.time > 90) return;
+
+        const b = movement();
+        if (!b || b.left >= b.right || b.top >= b.bottom) return;
+        let { vx, vy } = last;
+        let dx = 0, dy = 0, previous = performance.now();
+
+        function step(now) {
+          const dt = Math.min(now - previous, 32);
+          previous = now;
+          dx += vx * dt;
+          dy += vy * dt;
+          if (dx < b.left || dx > b.right) {
+            dx = clamp(dx, b.left, b.right);
+            vx *= -.72;
+          }
+          if (dy < b.top || dy > b.bottom) {
+            dy = clamp(dy, b.top, b.bottom);
+            vy *= -.72;
+          }
+          b.place(dx, dy);
+          const friction = Math.pow(.96, dt / 16);
+          vx *= friction;
+          vy *= friction;
+          if (Math.hypot(vx, vy) > .025) animation = requestAnimationFrame(step);
+        }
+
+        if (Math.hypot(vx, vy) > .08) animation = requestAnimationFrame(step);
+      });
+
+      group.addEventListener('lostpointercapture', () => {
+        drag = null;
+        group.style.cursor = 'grab';
+      });
+
+      group.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        show();
+      });
+    }
+
+    reset.hidden = resetters.length === 0;
+  }
+
+  chart.addEventListener('load', setup);
+  setup();
+})();
+</script>
+
+        <!-- Latino edn -->
         
         
         <figure>
