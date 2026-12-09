@@ -1122,6 +1122,143 @@ else bounce();
   menuButton.hidden = false;
 </script>
 
+        <style>
+  .state-atlas-card {
+    position: relative;
+  }
+
+  .state-fact-button {
+    display: block;
+    width: min(100%, 280px);
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .state-atlas-card .state-fact {
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    padding: .6rem .8rem;
+    border: 1px solid #126349;
+    background: #f6f0e6;
+    color: #126349;
+    text-align: left;
+    font: 600 1.1rem/1.25 var(--label, sans-serif);
+  }
+
+  .state-fact strong {
+    display: block;
+    margin-bottom: .25rem;
+  }
+</style>
+
+<script>
+(() => {
+  const facts = {
+    california: [
+      'California · Gold',
+      'Gold was found at Sutter’s Mill nine days before the Treaty of Guadalupe Hidalgo was signed. The discovery sparked the California Gold Rush.',
+      'https://www.nps.gov/cali/learn/historyculture/california-gold-rush.htm'
+    ],
+    nevada: [
+      'Nevada · Silver',
+      'The discovery of the Comstock Lode in 1859 turned Virginia City into a silver and gold mining boomtown.',
+      'https://shpo.nv.gov/nevadas-historical-markers/historical-markers/the-comstock-lode'
+    ],
+    utah: [
+      'Utah · Copper',
+      'The Bingham Canyon district accounts for roughly 80% of the historical value of metals mined in Utah.',
+      'https://geology.utah.gov/energy-minerals/metals/'
+    ],
+    arizona: [
+      'Arizona · Copper',
+      'In 2022, the Morenci mine produced about 401,000 metric tons of copper, more than any other U.S. mine with publicly reported figures.',
+      'https://pubs.usgs.gov/myb/vol1/2022/myb1-2022-copper.pdf#page=14'
+    ],
+    'new-mexico': [
+      'New Mexico · Trade',
+      'In 1821, newly independent Mexico opened Santa Fe to U.S. trade. The route to Missouri became a major commercial corridor.',
+      'https://www.nps.gov/articles/000/the-santa-fe-trail-1821-2021-200-years-of-commerce-conflict-culture.htm'
+    ],
+    colorado: [
+      'Colorado · Water',
+      'The Colorado River and its tributaries supply water to about 40 million people in the United States.',
+      'https://www.usbr.gov/uc/progact/salinity/'
+    ],
+    texas: [
+      'Texas · Oil',
+      'In 1901, the Spindletop oil discovery near Beaumont sparked a boom that transformed the Texas economy.',
+      'https://www.tsl.texas.gov/lobbyexhibits/extraextra/spindletop'
+    ]
+  };
+
+  for (const card of document.querySelectorAll('.state-atlas-card')) {
+    const image = card.querySelector('img');
+    const state = image?.getAttribute('src')?.split('/').pop().replace(/\.png$/i, '');
+    if (!facts[state] || image.closest('button')) continue;
+
+    const [title, description, source] = facts[state];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'state-fact-button';
+    button.setAttribute('aria-expanded', 'false');
+
+    const fact = document.createElement('figcaption');
+    fact.className = 'state-fact';
+    fact.id = `state-fact-${state}`;
+    fact.hidden = true;
+    button.setAttribute('aria-controls', fact.id);
+
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+
+    const link = document.createElement('a');
+    link.href = source;
+    link.textContent = 'Source';
+
+    fact.append(heading, `${description} `, link);
+    image.before(button);
+    button.append(image);
+    card.append(fact);
+
+    let pinned = false;
+
+    function show(visible) {
+      fact.hidden = !visible;
+      button.setAttribute('aria-expanded', String(visible));
+    }
+
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') show(true);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      if (!pinned && !fact.contains(document.activeElement)) show(false);
+    });
+
+    card.addEventListener('focusout', event => {
+      if (!pinned && !card.contains(event.relatedTarget)) show(false);
+    });
+
+    button.addEventListener('click', () => {
+      pinned = !pinned;
+      show(pinned);
+    });
+
+    card.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || fact.hidden) return;
+      pinned = false;
+      button.focus();
+      show(false);
+    });
+  }
+})();
+</script>
+
+        
 </body>
 
 
