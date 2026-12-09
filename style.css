@@ -448,3 +448,13 @@ main h3,
 .chapter h3 {
   letter-spacing: -0.02em;
 }
+
+/* Bring the byline and subtitle closer to the title */
+.hero .label {
+  margin-bottom: 1.5rem;
+}
+
+.hero .subtitle {
+  margin-top: 0.5rem;
+  text-transform: uppercase;
+}
