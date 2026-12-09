@@ -437,3 +437,14 @@ main h3,
   background: #f6f0e6;
   color: #126349;
 }
+
+/* Slightly tighter typography */
+.chapter p {
+  line-height: 1.5;
+}
+
+.hero h1,
+.chapter h2,
+.chapter h3 {
+  letter-spacing: -0.02em;
+}
