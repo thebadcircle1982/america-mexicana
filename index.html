@@ -313,65 +313,77 @@
     if (svg?.documentElement.localName !== 'svg' || svg === activeSvg) return;
     activeSvg = svg;
 
-    const slices = [
-      ['us-born', 'U.S.-born: 71%, 26.6 million people'],
-      ['foreign-born', 'Foreign-born: 29%, 10.7 million people']
-    ].map(([id, description]) => ({
-      slice: svg.getElementById(`slice-${id}`),
-      label: svg.getElementById(`label-${id}`),
-      description
-    })).filter(({ slice, label }) => slice && label);
+<script>
+(() => {
+  const chart = document.getElementById('birthplace-chart');
+  let activeSvg;
 
-    let selected = null;
-    let hovered = null;
-    let focused = null;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setup() {
+    const svg = chart.contentDocument;
+    if (svg?.documentElement.localName !== 'svg' || svg === activeSvg) return;
+    activeSvg = svg;
+
+    const bars = [
+      ['bar-us-born', '26.6M (71%)', 'U.S.-born, 26.6 million people, 71 percent'],
+      ['bar-foreign-born', '10.7M (29%)', 'Foreign-born, 10.7 million people, 29 percent']
+    ];
+
+    const labels = new Map();
+    let hovered;
+    let focused;
+    let selected;
 
     function update() {
       const active = hovered || focused || selected;
-      for (const item of slices) {
-        item.label.style.scale = item === active ? '1.1' : '1';
-        item.slice.setAttribute('aria-pressed', String(item === selected));
+      for (const [bar, label] of labels) {
+        label.style.visibility = bar === active ? 'visible' : 'hidden';
+        bar.setAttribute('aria-pressed', String(bar === selected));
       }
     }
 
-    for (const item of slices) {
-      const { slice, label, description } = item;
-      label.style.pointerEvents = 'none';
-      label.style.transformBox = 'fill-box';
-      label.style.transformOrigin = 'center';
-      if (!reduceMotion) label.style.transition = 'scale 160ms ease';
+    for (const [id, value, description] of bars) {
+      const bar = svg.getElementById(id);
+      if (!bar) continue;
 
-      slice.style.cursor = 'pointer';
-      slice.setAttribute('tabindex', '0');
-      slice.setAttribute('role', 'button');
-      slice.setAttribute('aria-label', description);
+      const { x, y, width } = bar.getBBox();
+      const label = svg.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', x + width / 2);
+      label.setAttribute('y', y - 12);
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('aria-hidden', 'true');
+      label.style.cssText = 'font: 700 17px system-ui, sans-serif; fill: #126349; stroke: white; stroke-width: 4px; paint-order: stroke; pointer-events: none;';
+      label.textContent = value;
+      svg.documentElement.append(label);
+      labels.set(bar, label);
+
+      bar.style.cursor = 'pointer';
+      bar.setAttribute('tabindex', '0');
+      bar.setAttribute('role', 'button');
+      bar.setAttribute('aria-label', description);
 
       function toggle() {
-        selected = selected === item ? null : item;
+        selected = selected === bar ? null : bar;
         update();
       }
 
-      slice.addEventListener('pointerenter', (event) => {
-        if (event.pointerType === 'mouse') {
-          hovered = item;
-          update();
-        }
-      });
-      slice.addEventListener('pointerleave', () => {
-        if (hovered === item) hovered = null;
+      bar.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') hovered = bar;
         update();
       });
-      slice.addEventListener('focus', () => {
-        if (slice.matches(':focus-visible')) focused = item;
+      bar.addEventListener('pointerleave', () => {
+        if (hovered === bar) hovered = null;
         update();
       });
-      slice.addEventListener('blur', () => {
-        if (focused === item) focused = null;
+      bar.addEventListener('focus', () => {
+        if (bar.matches(':focus-visible')) focused = bar;
         update();
       });
-      slice.addEventListener('click', toggle);
-      slice.addEventListener('keydown', (event) => {
+      bar.addEventListener('blur', () => {
+        if (focused === bar) focused = null;
+        update();
+      });
+      bar.addEventListener('click', toggle);
+      bar.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         if (!event.repeat) toggle();
