@@ -459,11 +459,16 @@ main h3,
   text-transform: uppercase;
 }
 
-.border-map-vertical #border-map-slider:not(:focus-visible) {
+.border-map-vertical #border-map-slider {
   position: absolute;
   width: 1px;
   height: 1px;
   min-height: 0;
   margin: 0;
   clip-path: inset(50%);
+}
+
+.border-map-vertical #border-map-slider:focus-visible + .border-map-images {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
