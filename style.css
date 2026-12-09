@@ -458,3 +458,12 @@ main h3,
   margin-top: 0.5rem;
   text-transform: uppercase;
 }
+
+.border-map-vertical #border-map-slider:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  clip-path: inset(50%);
+}
