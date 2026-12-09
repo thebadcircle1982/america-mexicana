@@ -313,6 +313,9 @@
     const svg = chart.contentDocument;
     if (svg?.documentElement.localName !== 'svg' || svg === activeSvg) return;
     activeSvg = svg;
+    const font = svg.createElementNS('http://www.w3.org/2000/svg', 'style');
+font.textContent = '@import url(https://fonts.googleapis.com/css2?family=BIZ+UDMincho&display=swap);';
+svg.documentElement.prepend(font);
 
     const bars = [
       ['bar-us-born', '26.6M (71%)', 'U.S.-born, 26.6 million people, 71 percent'],
