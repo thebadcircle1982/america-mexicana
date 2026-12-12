@@ -472,3 +472,106 @@ main h3,
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Bracero interactive chart */
+
+.bracero-chart {
+  width: 100%;
+  max-width: 390px;
+  margin: 2rem auto;
+}
+
+.bracero-frame {
+  aspect-ratio: 390 / 760;
+  background-image: url("assets/bracero-frame-mobile.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  container-type: inline-size;
+}
+
+.bracero-content {
+  height: 100%;
+  padding: 6cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--ink);
+}
+
+#bracero-year {
+  font-family: var(--display);
+  font-size: 16cqw;
+  line-height: 1;
+  text-align: center;
+}
+
+#bracero-count {
+  font-family: var(--display);
+  font-size: 13cqw;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent);
+  margin-top: 0.5rem;
+}
+
+.bracero-description {
+  text-align: center;
+  font-family: var(--label);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#bracero-workers {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(5, 15cqw);
+  gap: 1cqw;
+  margin: 1.5rem 0;
+}
+
+.bracero-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bracero-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.bracero-legend img {
+  width: 18px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.bracero-content label {
+  font-family: var(--label);
+  font-weight: 700;
+  text-align: center;
+}
+
+#bracero-slider {
+  width: 100%;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.bracero-years {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--label);
+  font-weight: 700;
+}
+
+.bracero-chart figcaption {
+  margin-top: 0.75rem;
+}
