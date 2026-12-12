@@ -1313,6 +1313,89 @@ else bounce();
 })();
 </script>
 
+        <!-- Bracero chart interaction -->
+
+<script>
+(() => {
+  const data = {
+    1942: 4203,
+    1943: 52098,
+    1944: 62170,
+    1945: 49454,
+    1946: 32043,
+    1947: 19632,
+    1948: 35345,
+    1949: 107000,
+    1950: 67500,
+    1951: 192000,
+    1952: 197100,
+    1953: 201380,
+    1954: 309033,
+    1955: 398650,
+    1956: 445197,
+    1957: 436049,
+    1958: 432857,
+    1959: 437643,
+    1960: 315846,
+    1961: 291420,
+    1962: 194978,
+    1963: 186865,
+    1964: 177736
+  };
+
+  const slider = document.getElementById('bracero-slider');
+  const year = document.getElementById('bracero-year');
+  const count = document.getElementById('bracero-count');
+  const workers = document.getElementById('bracero-workers');
+
+  if (!slider || !year || !count || !workers) return;
+
+  const icons = [];
+
+  for (let i = 0; i < 45; i++) {
+    const icon = document.createElement('img');
+
+    icon.src = 'assets/bracero-worker.svg';
+    icon.className = 'bracero-icon';
+    icon.alt = '';
+
+    workers.appendChild(icon);
+    icons.push(icon);
+  }
+
+  function updateChart() {
+    const selectedYear = Number(slider.value);
+    const total = data[selectedYear];
+
+    year.textContent = selectedYear;
+    count.textContent = total.toLocaleString('en-US');
+
+    slider.setAttribute(
+      'aria-valuetext',
+      `${selectedYear}: ${total.toLocaleString('en-US')} admissions`
+    );
+
+    const units = total / 10000;
+
+    icons.forEach((icon, index) => {
+      const fraction = Math.max(
+        0,
+        Math.min(1, units - index)
+      );
+
+      icon.style.visibility =
+        fraction > 0 ? 'visible' : 'hidden';
+
+      icon.style.clipPath =
+        `inset(${(1 - fraction) * 100}% 0 0 0)`;
+    });
+  }
+
+  slider.addEventListener('input', updateChart);
+
+  updateChart();
+})();
+</script>
         
 </body>
 
