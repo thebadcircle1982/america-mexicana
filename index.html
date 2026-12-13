@@ -1500,6 +1500,54 @@ U.S.-born workforce.</p>
   updateChart();
 })();
 </script>
+
+<script>
+(() => {
+  const chart = document.getElementById('occupations-chart');
+  if (!chart) return;
+
+  const data = {
+    mexican: [13.5, 27.7, 11.7, 47.1],
+    second: [26.9, 20.5, 24.2, 28.4],
+    us: [42.7, 15.1, 21.6, 20.5]
+  };
+
+  const buttons = chart.querySelectorAll(
+    '.occupations-buttons button'
+  );
+
+  const bars = chart.querySelectorAll('.occupation-fill');
+
+  const numbers = chart.querySelectorAll(
+    '.occupation-label strong'
+  );
+
+  function updateChart(group) {
+    const values = data[group];
+
+    values.forEach((value, index) => {
+      bars[index].style.width = `${value / 50 * 100}%`;
+      numbers[index].textContent = `${value.toFixed(1)}%`;
+    });
+
+    buttons.forEach(button => {
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.group === group)
+      );
+    });
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      updateChart(button.dataset.group);
+    });
+  });
+
+  updateChart('mexican');
+})();
+</script>
+
         
 </body>
 
