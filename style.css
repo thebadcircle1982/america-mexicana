@@ -738,3 +738,28 @@ main h3,
   background-position: left center;
   background-repeat: no-repeat;
 }
+
+/* Labour charts — BIZ UDMincho typography */
+
+/* Recruited to Work */
+
+.bracero-chart p,
+.bracero-chart label,
+.bracero-chart button,
+.bracero-chart figcaption {
+  font-family: var(--body);
+  font-weight: 400;
+}
+
+/* Where We Work */
+
+.occupations-year,
+.occupations-buttons button,
+.occupation-label,
+.occupation-label strong,
+.occupations-scale,
+.occupations-instruction,
+.occupations-chart figcaption {
+  font-family: var(--body);
+  font-weight: 400;
+}
