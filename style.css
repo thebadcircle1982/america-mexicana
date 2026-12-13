@@ -907,3 +907,48 @@ main h3,
   color: #126349;
   margin: 0 0 12px;
 }
+
+/* CONCLUSION */
+
+.conclusion-statement {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1;
+  color: #FF13F0;
+  max-width: 20ch;
+  margin: 2.5rem 0 0;
+}
+
+/* REFERENCES */
+
+.references-list {
+  margin-top: 2rem;
+  max-width: 75ch;
+}
+
+.references-list h3 {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: #126349;
+  margin: 2rem 0 1rem;
+}
+
+.references-list p {
+  font-family: var(--label);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.references-list a {
+  color: #126349;
+  text-underline-offset: 3px;
+}
+
+.references-list a:hover {
+  color: #FF13F0;
+}
