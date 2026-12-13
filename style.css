@@ -853,8 +853,12 @@ main h3,
 
 /* Highlight Mexican-origin GDP */
 
-.gdp-highlight .gdp-bar {
+.gdp-bar {
   filter: none;
+}
+
+.gdp-highlight .gdp-bar {
+  filter: url(#gdp-green-ink);
 }
 
 .gdp-highlight .gdp-label {
