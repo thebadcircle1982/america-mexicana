@@ -1688,6 +1688,25 @@ Australia and Spain.</p>
 })();
 </script>
 
+        <script>
+(() => {
+  const chart = document.getElementById('gdp-chart');
+
+  if (!chart || !('IntersectionObserver' in window)) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        chart.classList.add('gdp-animate');
+        observer.disconnect();
+      }
+    },
+    { threshold: 0.15 }
+  );
+
+  observer.observe(chart);
+})();
+</script>
         
 </body>
 
