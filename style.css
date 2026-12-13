@@ -741,25 +741,17 @@ main h3,
 
 /* Labour charts — BIZ UDMincho typography */
 
-/* Recruited to Work */
+/* Labour charts — BIZ UDMincho typography */
 
 .bracero-chart p,
 .bracero-chart label,
 .bracero-chart button,
-.bracero-chart figcaption {
-  font-family: var(--body);
-  font-weight: 400;
-}
-
-/* Where We Work */
-
 .occupations-year,
 .occupations-buttons button,
 .occupation-label,
 .occupation-label strong,
 .occupations-scale,
-.occupations-instruction,
-.occupations-chart figcaption {
+.occupations-instruction {
   font-family: var(--body);
   font-weight: 400;
 }
