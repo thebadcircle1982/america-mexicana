@@ -765,3 +765,132 @@ main h3,
   font-weight: 400;
 }
 
+/* AN ECONOMIC POWERHOUSE */
+
+.gdp-chart {
+  width: 100%;
+  max-width: 390px;
+  margin: 2rem auto;
+  container-type: inline-size;
+}
+
+.gdp-frame {
+  width: 100%;
+  min-height: 194.87cqw;
+  background-image: url("assets/occupations-frame-mobile.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gdp-content {
+  padding: 8%;
+  color: #126349;
+}
+
+.gdp-content h3 {
+  font-family: var(--display);
+  font-size: 10cqw;
+  line-height: .95;
+  font-weight: 400;
+  margin: 0;
+  color: #126349;
+}
+
+.gdp-year {
+  font-family: var(--body);
+  font-size: 4cqw;
+  margin: .75rem 0 1.5rem;
+}
+
+/* GDP bars */
+
+.gdp-row {
+  margin-bottom: 3.5cqw;
+}
+
+.gdp-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 4cqw;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.gdp-label span:last-child {
+  white-space: nowrap;
+}
+
+.gdp-track {
+  height: 7cqw;
+  position: relative;
+  background-image: repeating-linear-gradient(
+    to right,
+    #12634920 0,
+    #12634920 1px,
+    transparent 1px,
+    transparent 20%
+  );
+  border-right: 1px solid #12634920;
+}
+
+.gdp-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-image: url("assets/occupation-bar.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: left center;
+  filter: url(#gdp-green-ink);
+  transform-origin: left center;
+}
+
+/* Highlight Mexican-origin GDP */
+
+.gdp-highlight .gdp-bar {
+  filter: none;
+}
+
+.gdp-highlight .gdp-label {
+  font-weight: 700;
+}
+
+/* Numerical scale */
+
+.gdp-scale {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #126349;
+  padding-top: 8px;
+  font-family: var(--body);
+  font-size: 3.5cqw;
+}
+
+/* Scroll animation */
+
+.gdp-animate .gdp-bar {
+  animation: gdp-grow 1.2s ease-out both;
+}
+
+@keyframes gdp-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gdp-animate .gdp-bar {
+    animation: none;
+  }
+}
+
+/* END AN ECONOMIC POWERHOUSE */
