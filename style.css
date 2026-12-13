@@ -575,3 +575,144 @@ main h3,
 .bracero-chart figcaption {
   margin-top: 0.75rem;
 }
+
+/* WHERE WE WORK */
+
+.occupations-chart {
+  width: 100%;
+  max-width: 390px;
+  margin: 2rem auto;
+  container-type: inline-size;
+}
+
+.occupations-frame {
+  width: 100%;
+  min-height: 194.87cqw;
+  background-image: url("assets/occupations-frame-mobile.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.occupations-content {
+  padding: 8%;
+  color: #126349;
+}
+
+.occupations-content h3 {
+  font-family: var(--display);
+  font-size: 9cqw;
+  line-height: 1;
+  font-weight: 400;
+  color: #126349;
+  margin: 0;
+}
+
+.occupations-year {
+  font-family: var(--label);
+  font-size: 5cqw;
+  margin: .4rem 0 1rem;
+}
+
+/* Population selection buttons */
+
+.occupations-buttons {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.occupations-buttons button {
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #126349;
+  background: transparent;
+  color: #126349;
+  font: 700 5cqw/1 var(--label);
+  cursor: pointer;
+}
+
+.occupations-buttons button[aria-pressed="true"] {
+  background: #13FF22;
+  color: #126349;
+}
+
+.occupations-buttons button:hover {
+  border-color: #FF13F0;
+}
+
+/* Occupational bars */
+
+.occupations-bars {
+  display: grid;
+  gap: 5cqw;
+}
+
+.occupation-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font: 700 4.5cqw/1.1 var(--label);
+  margin-bottom: 8px;
+}
+
+.occupation-label strong {
+  white-space: nowrap;
+}
+
+.occupation-track {
+  position: relative;
+  height: 10cqw;
+  background-image: repeating-linear-gradient(
+    to right,
+    #12634920 0,
+    #12634920 1px,
+    transparent 1px,
+    transparent 20%
+  );
+  border-right: 1px solid #12634920;
+}
+
+.occupation-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  transition: width 0.65s ease;
+}
+
+.occupation-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("assets/occupation-bar.svg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Numerical scale */
+
+.occupations-scale {
+  display: flex;
+  justify-content: space-between;
+  font: 700 3.5cqw/1 var(--label);
+  border-top: 1px solid #126349;
+  padding-top: 8px;
+  margin-top: 12px;
+}
+
+.occupations-instruction {
+  font: 600 4.5cqw/1.2 var(--label);
+  margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .occupation-fill {
+    transition: none;
+  }
+}
+
+/* END WHERE WE WORK */
