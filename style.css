@@ -898,3 +898,12 @@ main h3,
 }
 
 /* END AN ECONOMIC POWERHOUSE */
+
+.gdp-content h3 {
+  font-family: var(--display);
+  font-size: 10cqw;
+  font-weight: 400;
+  line-height: 1;
+  color: #126349;
+  margin: 0 0 12px;
+}
