@@ -716,3 +716,25 @@ main h3,
 }
 
 /* END WHERE WE WORK */
+
+/* Consistent occupational bar thickness */
+
+.occupation-track {
+  height: 35px;
+}
+
+.occupation-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}
+
+.occupation-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-position: left center;
+  background-repeat: no-repeat;
+}
