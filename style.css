@@ -1080,7 +1080,9 @@ main h3,
 
 @media (min-width: 900px) {
 
-  .us-population-circles {
+  #origins .us-population-circles {
+    grid-column: 1 / -1;
+    justify-self: stretch;
     width: 100% !important;
     max-width: 1200px !important;
     margin: 2rem auto !important;
@@ -1089,6 +1091,7 @@ main h3,
   #us-population-svg {
     display: block;
     width: 100% !important;
+    max-width: none !important;
     height: auto !important;
     aspect-ratio: 1200 / 760 !important;
   }
