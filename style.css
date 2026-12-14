@@ -1099,3 +1099,27 @@ main h3,
 }
 
 /* END DESKTOP BUBBLES */
+
+/* LATINO ORIGINS BUBBLES — DESKTOP */
+
+@media (min-width: 900px) {
+
+  #latino-origins-chart {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 2rem auto !important;
+  }
+
+  #latino-origins-svg {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    aspect-ratio: 1200 / 760 !important;
+  }
+
+}
+
+/* END LATINO ORIGINS BUBBLES */
