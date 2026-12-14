@@ -1186,11 +1186,18 @@ svg.documentElement.prepend(font);
 
 <script>
 (() => {
+
   const figure = document.getElementById('latino-origins-chart');
   const chart = document.getElementById('latino-origins-svg');
   const tag = document.getElementById('latino-origins-tag');
   const reset = document.getElementById('latino-origins-reset');
+
+  if (!chart || !figure || !tag || !reset) return;
+
+  const desktop = matchMedia('(min-width: 900px)');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ns = 'http://www.w3.org/2000/svg';
+
   const data = {
     mexico:            ['Mexican', '38,990,058', '57.33'],
     puertorico:        ['Puerto Rican', '6,110,356', '8.98'],
@@ -1202,13 +1209,29 @@ svg.documentElement.prepend(font);
     venezuela:         ['Venezuelan', '1,168,271', '1.72']
   };
 
-  let activeSvg;
+  const initialized = new WeakSet();
+
   let resetters = [];
-  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+
+  const clamp = (value, min, max) =>
+    Math.max(min, Math.min(value, max));
+
+  function create(svg, element, attributes) {
+
+    const node = svg.createElementNS(ns, element);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      node.setAttribute(key, value);
+    });
+
+    return node;
+  }
 
   reset.addEventListener('click', () => {
+
     resetters.forEach(restore => restore());
     tag.hidden = true;
+
   });
 
   window.addEventListener('resize', () => {
@@ -1216,167 +1239,518 @@ svg.documentElement.prepend(font);
   });
 
   function setup() {
+
     const svg = chart.contentDocument;
-    if (svg?.documentElement?.localName !== 'svg' || svg === activeSvg) return;
-    const frame = svg.getElementById('latinos');
+
+    if (!svg ||
+        svg.documentElement?.localName !== 'svg' ||
+        initialized.has(svg)) return;
+
+    const root = svg.documentElement;
+    let frame = svg.getElementById('latinos');
+
     if (!frame) return;
 
-    activeSvg = svg;
+    initialized.add(svg);
     resetters = [];
 
-    for (const [id, [name, count, share]] of Object.entries(data)) {
-      const group = svg.getElementById(id);
-      if (!group) continue;
+    const elements = Object.entries(data)
+      .map(([id, values]) => ({
+        group: svg.getElementById(id),
+        values
+      }))
+      .filter(item => item.group);
 
-      const mover = svg.createElementNS('http://www.w3.org/2000/svg', 'g');
+    /* DESKTOP FRAME */
+
+    if (desktop.matches) {
+
+      const originalViewBox = root.viewBox.baseVal;
+
+      const h = originalViewBox.height || 760;
+      const w = h * 1200 / 760;
+
+      root.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      root.setAttribute('width', w);
+      root.setAttribute('height', h);
+
+      const containsCircles = elements.some(
+        item => frame.contains(item.group)
+      );
+
+      if (!containsCircles) {
+        frame.style.visibility = 'hidden';
+      }
+
+      root.appendChild(create(svg, 'image', {
+        href: 'growth-frame-desktop.svg',
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        preserveAspectRatio: 'none',
+        'pointer-events': 'none'
+      }));
+
+      const padding = h * .045;
+
+      frame = create(svg, 'rect', {
+        x: padding,
+        y: padding,
+        width: w - padding * 2,
+        height: h - padding * 2,
+        fill: 'none',
+        'pointer-events': 'none'
+      });
+
+      root.appendChild(frame);
+    }
+
+    /* DESKTOP CIRCLE ARRANGEMENT */
+
+    const placements = new Map();
+
+    if (desktop.matches) {
+
+      const wall = frame.getBoundingClientRect();
+      const gap = 14;
+
+      const items = elements.map(item => ({
+        group: item.group,
+        bounds: item.group.getBoundingClientRect()
+      }));
+
+      let scale = 1.4;
+      let rows = [];
+
+      function arrange(factor) {
+
+        rows = [];
+
+        let row = {
+          items: [],
+          width: 0,
+          height: 0
+        };
+
+        items.forEach(item => {
+
+          const width = item.bounds.width * factor;
+          const height = item.bounds.height * factor;
+
+          if (row.items.length &&
+              row.width + gap + width > wall.width) {
+
+            rows.push(row);
+
+            row = {
+              items: [],
+              width: 0,
+              height: 0
+            };
+          }
+
+          if (row.items.length) row.width += gap;
+
+          row.items.push({
+            ...item,
+            width,
+            height
+          });
+
+          row.width += width;
+          row.height = Math.max(row.height, height);
+        });
+
+        if (row.items.length) rows.push(row);
+
+        return rows.reduce(
+          (sum, row) => sum + row.height, 0
+        ) + gap * (rows.length - 1);
+      }
+
+      let totalHeight = arrange(scale);
+
+      while (
+        totalHeight > wall.height ||
+        rows.some(row => row.width > wall.width)
+      ) {
+
+        scale *= .9;
+        totalHeight = arrange(scale);
+
+        if (scale < .05) break;
+      }
+
+      let y = wall.top +
+        (wall.height - totalHeight) / 2;
+
+      rows.forEach(row => {
+
+        let x = wall.left +
+          (wall.width - row.width) / 2;
+
+        row.items.forEach(item => {
+
+          placements.set(item.group, {
+            x,
+            y: y + (row.height - item.height) / 2,
+            scale
+          });
+
+          x += item.width + gap;
+        });
+
+        y += row.height + gap;
+      });
+    }
+
+    /* INTERACTIVE CIRCLES */
+
+    elements.forEach(({group, values}) => {
+
+      const [name, count, share] = values;
+
+      const originalBounds = group.getBoundingClientRect();
+
+      const mover = svg.createElementNS(ns, 'g');
+      const layout = svg.createElementNS(ns, 'g');
+
       group.before(mover);
-      mover.appendChild(group);
+      mover.appendChild(layout);
+      layout.appendChild(group);
 
-      let x = 0, y = 0, animation = 0, drag = null;
-      const paint = () => mover.setAttribute('transform', `translate(${x} ${y})`);
-      const stop = () => cancelAnimationFrame(animation);
-      const description = `${name} · ${count} people · ${share}%`;
+      const placement = placements.get(group);
+
+      if (placement) {
+
+        const inverse = mover.parentNode
+          .getScreenCTM().inverse();
+
+        function point(x, y) {
+
+          const p = root.createSVGPoint();
+
+          p.x = x;
+          p.y = y;
+
+          return p.matrixTransform(inverse);
+        }
+
+        const old = point(
+          originalBounds.left,
+          originalBounds.top
+        );
+
+        const target = point(
+          placement.x,
+          placement.y
+        );
+
+        const s = placement.scale;
+
+        layout.setAttribute(
+          'transform',
+          `matrix(${s} 0 0 ${s}
+          ${target.x - old.x * s}
+          ${target.y - old.y * s})`
+        );
+      }
+
+      let x = 0;
+      let y = 0;
+      let animation = 0;
+      let drag = null;
+
+      const paint = () =>
+        mover.setAttribute(
+          'transform',
+          `translate(${x} ${y})`
+        );
+
+      const stop = () =>
+        cancelAnimationFrame(animation);
+
+      const description =
+        `${name} · ${count} people · ${share}%`;
 
       group.style.cursor = 'grab';
       group.style.touchAction = 'none';
       group.style.userSelect = 'none';
+
       group.setAttribute('tabindex', '0');
       group.setAttribute('role', 'button');
-      group.setAttribute('aria-label', `${description} of U.S. Latinos`);
+
+      group.setAttribute(
+        'aria-label',
+        `${description} of U.S. Latinos`
+      );
 
       resetters.push(() => {
+
         stop();
         drag = null;
         x = y = 0;
         paint();
+
         group.style.cursor = 'grab';
       });
 
+      /* POPULATION TAGS */
+
       function show() {
+
         stop();
+
         const box = figure.getBoundingClientRect();
         const object = chart.getBoundingClientRect();
         const circle = group.getBoundingClientRect();
+
         tag.hidden = false;
         tag.textContent = description;
 
-        const center = object.left + circle.left + circle.width / 2 - box.left;
-        const above = object.top + circle.top - box.top - tag.offsetHeight - 6;
-        tag.style.left = `${clamp(center - tag.offsetWidth / 2, 8,
-          figure.clientWidth - tag.offsetWidth - 8)}px`;
-        tag.style.top = `${above >= object.top - box.top
-          ? above : object.top + circle.bottom - box.top + 6}px`;
+        const center =
+          object.left + circle.left +
+          circle.width / 2 - box.left;
+
+        const above =
+          object.top + circle.top -
+          box.top - tag.offsetHeight - 6;
+
+        tag.style.left = `${clamp(
+          center - tag.offsetWidth / 2,
+          8,
+          figure.clientWidth - tag.offsetWidth - 8
+        )}px`;
+
+        tag.style.top = `${
+          above >= object.top - box.top
+          ? above
+          : object.top + circle.bottom - box.top + 6
+        }px`;
       }
 
       function movement() {
+
         const matrix = mover.parentNode.getScreenCTM();
+
         if (!matrix) return;
-        const { a, b, c, d } = matrix.inverse();
+
+        const {a, b, c, d} = matrix.inverse();
+
         const wall = frame.getBoundingClientRect();
         const ball = group.getBoundingClientRect();
-        const startX = x, startY = y;
+
+        const startX = x;
+        const startY = y;
+
         return {
-          left: wall.left - ball.left, right: wall.right - ball.right,
-          top: wall.top - ball.top, bottom: wall.bottom - ball.bottom,
+
+          left: wall.left - ball.left,
+          right: wall.right - ball.right,
+          top: wall.top - ball.top,
+          bottom: wall.bottom - ball.bottom,
+
           place(dx, dy) {
+
             x = startX + a * dx + c * dy;
             y = startY + b * dx + d * dy;
+
             paint();
           }
         };
       }
 
+      /* DRAGGING */
+
       group.addEventListener('pointerdown', event => {
+
         if (!event.isPrimary || event.button !== 0) return;
+
         stop();
+
         const bounds = movement();
+
         if (!bounds) return;
+
         drag = {
-          id: event.pointerId, bounds, moved: false,
-          x: event.clientX, y: event.clientY,
-          lastX: event.clientX, lastY: event.clientY,
-          time: performance.now(), vx: 0, vy: 0
+
+          id: event.pointerId,
+          bounds,
+          moved: false,
+
+          x: event.clientX,
+          y: event.clientY,
+
+          lastX: event.clientX,
+          lastY: event.clientY,
+
+          time: performance.now(),
+
+          vx: 0,
+          vy: 0
         };
+
         group.setPointerCapture(event.pointerId);
       });
 
       group.addEventListener('pointermove', event => {
+
         if (!drag || event.pointerId !== drag.id) return;
+
         const dx = event.clientX - drag.x;
         const dy = event.clientY - drag.y;
+
         if (!drag.moved && Math.hypot(dx, dy) < 6) return;
 
         drag.moved = true;
         tag.hidden = true;
+
         group.style.cursor = 'grabbing';
+
         const now = performance.now();
         const dt = Math.max(8, now - drag.time);
-        drag.vx = clamp((event.clientX - drag.lastX) / dt, -1.6, 1.6);
-        drag.vy = clamp((event.clientY - drag.lastY) / dt, -1.6, 1.6);
+
+        drag.vx = clamp(
+          (event.clientX - drag.lastX) / dt,
+          -1.6, 1.6
+        );
+
+        drag.vy = clamp(
+          (event.clientY - drag.lastY) / dt,
+          -1.6, 1.6
+        );
+
         drag.lastX = event.clientX;
         drag.lastY = event.clientY;
         drag.time = now;
 
         const b = drag.bounds;
-        b.place(clamp(dx, b.left, b.right), clamp(dy, b.top, b.bottom));
+
+        b.place(
+          clamp(dx, b.left, b.right),
+          clamp(dy, b.top, b.bottom)
+        );
       });
 
+      /* BOUNCING EFFECT */
+
       group.addEventListener('pointerup', event => {
+
         if (!drag || event.pointerId !== drag.id) return;
+
         const last = drag;
         drag = null;
+
         group.style.cursor = 'grab';
+
         if (!last.moved) return show();
-        if (reduceMotion.matches || performance.now() - last.time > 90) return;
+
+        if (reduceMotion.matches ||
+            performance.now() - last.time > 90) return;
 
         const b = movement();
-        if (!b || b.left >= b.right || b.top >= b.bottom) return;
-        let { vx, vy } = last;
-        let dx = 0, dy = 0, previous = performance.now();
+
+        if (!b ||
+            b.left >= b.right ||
+            b.top >= b.bottom) return;
+
+        let {vx, vy} = last;
+        let dx = 0;
+        let dy = 0;
+        let previous = performance.now();
 
         function step(now) {
+
           const dt = Math.min(now - previous, 32);
+
           previous = now;
+
           dx += vx * dt;
           dy += vy * dt;
+
           if (dx < b.left || dx > b.right) {
+
             dx = clamp(dx, b.left, b.right);
             vx *= -.72;
           }
+
           if (dy < b.top || dy > b.bottom) {
+
             dy = clamp(dy, b.top, b.bottom);
             vy *= -.72;
           }
+
           b.place(dx, dy);
+
           const friction = Math.pow(.96, dt / 16);
+
           vx *= friction;
           vy *= friction;
-          if (Math.hypot(vx, vy) > .025) animation = requestAnimationFrame(step);
+
+          if (Math.hypot(vx, vy) > .025) {
+            animation = requestAnimationFrame(step);
+          }
         }
 
-        if (Math.hypot(vx, vy) > .08) animation = requestAnimationFrame(step);
+        if (Math.hypot(vx, vy) > .08) {
+          animation = requestAnimationFrame(step);
+        }
       });
 
       group.addEventListener('lostpointercapture', () => {
+
         drag = null;
         group.style.cursor = 'grab';
+
       });
 
       group.addEventListener('keydown', event => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
+
+        if (event.key !== 'Enter' &&
+            event.key !== ' ') return;
+
         event.preventDefault();
+
         show();
       });
-    }
+    });
 
     reset.hidden = resetters.length === 0;
   }
 
+  /* RESPONSIVE SWITCHING */
+
+  function switchLayout() {
+
+    resetters.forEach(restore => restore());
+
+    tag.hidden = true;
+
+    const mode = desktop.matches ? 'desktop' : 'mobile';
+
+    const path =
+      `assets/us-latino-origins-2024.svg?layout=${mode}`;
+
+    if (chart.getAttribute('data') !== path) {
+
+      chart.setAttribute('data', path);
+
+    } else {
+
+      setup();
+
+    }
+  }
+
   chart.addEventListener('load', setup);
-  setup();
+
+  desktop.addEventListener('change', switchLayout);
+
+  switchLayout();
+
 })();
 </script>
-
         <!-- Latino edn -->
         
             </div>
