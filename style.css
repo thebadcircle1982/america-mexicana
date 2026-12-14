@@ -962,3 +962,73 @@ main h3,
 .border-map-vertical .border-map-images > img.border-map-top {
   clip-path: inset(0 0 calc(100% - var(--reveal, 50%)) 0);
 }
+
+/* GROWING ACROSS GENERATIONS — DESKTOP */
+
+.growth-wide-chart {
+  display: none;
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto;
+}
+
+.growth-wide-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.growth-wide-title {
+  font-family: var(--display);
+  font-size: 52px;
+  font-weight: 400;
+  fill: #126349;
+}
+
+.growth-wide-subtitle {
+  font-family: var(--body);
+  font-size: 21px;
+  fill: #126349;
+}
+
+.growth-wide-axis-label {
+  font-family: var(--body);
+  font-size: 19px;
+  fill: #126349;
+}
+
+.growth-wide-gridline {
+  stroke: #126349;
+  stroke-width: 1;
+  opacity: .18;
+}
+
+.growth-wide-axis-line {
+  stroke: #126349;
+  stroke-width: 2;
+}
+
+.growth-wide-column {
+  cursor: pointer;
+}
+
+.growth-wide-tag {
+  font-family: var(--body);
+  font-size: 16px;
+  fill: #126349;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+
+  #growth .growth-chart-desktop {
+    display: none;
+  }
+
+  #growth .growth-wide-chart {
+    display: block;
+  }
+
+}
+
+/* END DESKTOP POPULATION GROWTH */
