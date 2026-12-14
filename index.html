@@ -1867,6 +1867,227 @@ Australia and Spain.</p>
   observer.observe(chart);
 })();
 </script>
+
+        <script>
+(() => {
+
+  const svg = document.getElementById('growth-wide-svg');
+
+  if (!svg) return;
+
+  const axis = document.getElementById('growth-wide-axis');
+  const bars = document.getElementById('growth-wide-bars');
+  const tags = document.getElementById('growth-wide-tags');
+
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const population = [
+    [1910, 385000],
+    [1920, 740000],
+    [1930, 1423000],
+    [1940, 1077000],
+    [1950, 1346000],
+    [1960, 1736000],
+    [1970, 4532000],
+    [1980, 8740000],
+    [1990, 13393000],
+    [2000, 21207000],
+    [2010, 32900000],
+    [2020, 38800000],
+    [2025, 41800000]
+  ];
+
+  const left = 110;
+  const right = 1140;
+  const top = 185;
+  const bottom = 655;
+
+  const plotHeight = bottom - top;
+  const plotWidth = right - left;
+  const maxValue = 50000000;
+
+  const slotWidth = plotWidth / population.length;
+  const barWidth = slotWidth * 0.68;
+
+  function create(tag, attributes) {
+    const element = document.createElementNS(ns, tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      element.setAttribute(key, value);
+    });
+
+    return element;
+  }
+
+  /* Numerical scale and horizontal gridlines */
+
+  for (let value = 0; value <= maxValue; value += 10000000) {
+
+    const y = bottom - (value / maxValue) * plotHeight;
+
+    axis.appendChild(create('line', {
+      x1: left,
+      x2: right,
+      y1: y,
+      y2: y,
+      class: 'growth-wide-gridline'
+    }));
+
+    const label = create('text', {
+      x: left - 15,
+      y: y + 6,
+      'text-anchor': 'end',
+      class: 'growth-wide-axis-label'
+    });
+
+    label.textContent = `${value / 1000000}M`;
+
+    axis.appendChild(label);
+  }
+
+  /* Main axes */
+
+  axis.appendChild(create('line', {
+    x1: left,
+    x2: left,
+    y1: top,
+    y2: bottom,
+    class: 'growth-wide-axis-line'
+  }));
+
+  axis.appendChild(create('line', {
+    x1: left,
+    x2: right,
+    y1: bottom,
+    y2: bottom,
+    class: 'growth-wide-axis-line'
+  }));
+
+  /* Generate each illustrated column */
+
+  population.forEach(([year, value], index) => {
+
+    const x = left + index * slotWidth
+      + (slotWidth - barWidth) / 2;
+
+    const height = (value / maxValue) * plotHeight;
+
+    const group = create('g', {
+      class: 'growth-wide-column',
+      tabindex: '0',
+      role: 'button',
+      'aria-pressed': 'false',
+      'aria-label': `${year}: ${
+        year >= 2010 ? 'about ' : ''
+      }${value.toLocaleString('en-US')} people`
+    });
+
+    const bar = create('image', {
+      href: 'assets/occupation-bar.svg',
+      x: 0,
+      y: 0,
+      width: height,
+      height: barWidth,
+      preserveAspectRatio: 'none',
+      transform: `translate(${x} ${bottom}) rotate(-90)`
+    });
+
+    group.appendChild(bar);
+
+    /* Larger interaction area for very small bars */
+
+    group.appendChild(create('rect', {
+      x: x,
+      y: bottom - Math.max(height, 28),
+      width: barWidth,
+      height: Math.max(height, 28),
+      fill: 'transparent'
+    }));
+
+    bars.appendChild(group);
+
+    /* Year label */
+
+    const yearLabel = create('text', {
+      x: x + barWidth / 2,
+      y: bottom + 32,
+      'text-anchor': 'middle',
+      class: 'growth-wide-axis-label'
+    });
+
+    yearLabel.textContent = year;
+    axis.appendChild(yearLabel);
+
+    /* Interactive population tag */
+
+    const center = x + barWidth / 2;
+    const tagY = bottom - height - 18 - (index % 2) * 28;
+
+    const tag = create('g', {
+      visibility: 'hidden',
+      class: 'growth-wide-tag',
+      'aria-hidden': 'true'
+    });
+
+    tag.appendChild(create('rect', {
+      x: center - 53,
+      y: tagY - 22,
+      width: 106,
+      height: 32,
+      fill: '#F6F0E6',
+      stroke: '#126349',
+      'stroke-width': 1
+    }));
+
+    const tagText = create('text', {
+      x: center,
+      y: tagY,
+      'text-anchor': 'middle'
+    });
+
+    tagText.textContent =
+      (year >= 2010 ? '≈' : '') +
+      value.toLocaleString('en-US');
+
+    tag.appendChild(tagText);
+    tags.appendChild(tag);
+
+    let visible = false;
+
+    function toggleTag() {
+
+      visible = !visible;
+
+      tag.setAttribute(
+        'visibility',
+        visible ? 'visible' : 'hidden'
+      );
+
+      group.setAttribute(
+        'aria-pressed',
+        String(visible)
+      );
+    }
+
+    group.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') toggleTag();
+    });
+
+    group.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'mouse') toggleTag();
+    });
+
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) toggleTag();
+      }
+    });
+
+  });
+
+})();
+</script>
         
 </body>
 
