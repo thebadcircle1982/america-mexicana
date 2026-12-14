@@ -597,11 +597,18 @@ svg.documentElement.prepend(font);
 
 <script>
 (() => {
+
   const chart = document.getElementById('us-population-svg');
   const readout = document.getElementById('us-population-readout');
   const reset = document.getElementById('us-population-reset');
- const figure = chart.closest('figure');
-figure.style.position = 'relative';
+
+  if (!chart || !readout || !reset) return;
+
+  const figure = chart.closest('figure');
+  figure.style.position = 'relative';
+
+  const desktop = matchMedia('(min-width: 900px)');
+  const ns = 'http://www.w3.org/2000/svg';
 
   const groups = {
     white:       ['White', '191,382,624', '56.27'],
@@ -616,196 +623,481 @@ figure.style.position = 'relative';
   const initialized = new WeakSet();
   let movers = [];
 
+  function create(svg, tag, attributes) {
+
+    const element = svg.createElementNS(ns, tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      element.setAttribute(key, value);
+    });
+
+    return element;
+  }
+
   reset.addEventListener('click', () => {
-    movers.forEach(move => move.removeAttribute('transform'));
+
+    movers.forEach(({move, stopBounce}) => {
+      stopBounce();
+      move.removeAttribute('transform');
+    });
+
     readout.hidden = true;
   });
 
   function setup() {
+
     const svg = chart.contentDocument;
-    if (!svg || svg.documentElement?.localName !== 'svg' ||
+
+    if (!svg ||
+        svg.documentElement?.localName !== 'svg' ||
         initialized.has(svg)) return;
 
-    const frame = svg.getElementById('etnic');
-    if (!frame) {
-      readout.textContent = 'The SVG frame ID “etnic” was not found.';
-      return;
-    }
+    const root = svg.documentElement;
+    let frame = svg.getElementById('etnic');
+
+    if (!frame) return;
 
     initialized.add(svg);
     movers = [];
 
-    for (const [id, [name, count, percent]] of Object.entries(groups)) {
-      const group = svg.getElementById(id);
-      if (!group) continue;
+    const elements = Object.entries(groups)
+      .map(([id, data]) => ({
+        group: svg.getElementById(id),
+        data
+      }))
+      .filter(item => item.group);
 
-      // Move a wrapper so Illustrator's original transforms stay intact.
-      const move = svg.createElementNS('http://www.w3.org/2000/svg', 'g');
+    /* Desktop frame */
+
+    if (desktop.matches) {
+
+      const originalViewBox = root.viewBox.baseVal;
+
+      const h = originalViewBox.height || 760;
+      const w = h * 1200 / 760;
+
+      root.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      root.setAttribute('width', w);
+      root.setAttribute('height', h);
+
+      const containsCircles = elements.some(
+        item => frame.contains(item.group)
+      );
+
+      if (!containsCircles) {
+        frame.style.visibility = 'hidden';
+      }
+
+      const newFrame = create(svg, 'image', {
+        href: 'growth-frame-desktop.svg',
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        preserveAspectRatio: 'none',
+        'pointer-events': 'none'
+      });
+
+      root.appendChild(newFrame);
+
+      const padding = h * .045;
+
+      frame = create(svg, 'rect', {
+        x: padding,
+        y: padding,
+        width: w - padding * 2,
+        height: h - padding * 2,
+        fill: 'none',
+        'pointer-events': 'none'
+      });
+
+      root.appendChild(frame);
+    }
+
+    const placements = new Map();
+
+    /* Rearrange the circles in landscape format */
+
+    if (desktop.matches) {
+
+      const wall = frame.getBoundingClientRect();
+      const gap = 14;
+
+      const items = elements.map(item => ({
+        group: item.group,
+        bounds: item.group.getBoundingClientRect()
+      }));
+
+      let scale = 1.4;
+      let rows = [];
+
+      function arrange(factor) {
+
+        rows = [];
+
+        let row = {
+          items: [],
+          width: 0,
+          height: 0
+        };
+
+        items.forEach(item => {
+
+          const width = item.bounds.width * factor;
+          const height = item.bounds.height * factor;
+
+          if (row.items.length &&
+              row.width + gap + width > wall.width) {
+
+            rows.push(row);
+
+            row = {
+              items: [],
+              width: 0,
+              height: 0
+            };
+          }
+
+          if (row.items.length) row.width += gap;
+
+          row.items.push({ ...item, width, height });
+
+          row.width += width;
+          row.height = Math.max(row.height, height);
+        });
+
+        if (row.items.length) rows.push(row);
+
+        return rows.reduce(
+          (sum, row) => sum + row.height, 0
+        ) + gap * (rows.length - 1);
+      }
+
+      let totalHeight = arrange(scale);
+
+      while (
+        totalHeight > wall.height ||
+        rows.some(row => row.width > wall.width)
+      ) {
+        scale *= .9;
+        totalHeight = arrange(scale);
+        if (scale < .05) break;
+      }
+
+      let y = wall.top + (wall.height - totalHeight) / 2;
+
+      rows.forEach(row => {
+
+        let x = wall.left + (wall.width - row.width) / 2;
+
+        row.items.forEach(item => {
+
+          placements.set(item.group, {
+            x,
+            y: y + (row.height - item.height) / 2,
+            scale
+          });
+
+          x += item.width + gap;
+        });
+
+        y += row.height + gap;
+      });
+    }
+
+    /* Individual interactive circles */
+
+    elements.forEach(({group, data}) => {
+
+      const [name, count, percent] = data;
+
+      const originalBounds = group.getBoundingClientRect();
+
+      const move = svg.createElementNS(ns, 'g');
+      const layout = svg.createElementNS(ns, 'g');
+
       group.before(move);
-      move.appendChild(group);
-      movers.push(move);
+      move.appendChild(layout);
+      layout.appendChild(group);
 
-      const description = `${name} — ${count} people · ${percent}% of the U.S. population`;
-     const show = () => {
-  const box = figure.getBoundingClientRect();
-  const chartBox = chart.getBoundingClientRect();
-  const circle = group.getBoundingClientRect();
+      const placement = placements.get(group);
 
-  readout.textContent = `${name} · ${count} people · ${percent}%`;
-  readout.hidden = false;
+      if (placement) {
 
-  const center = chartBox.left + circle.left + circle.width / 2 - box.left;
-  const left = Math.max(8, Math.min(
-    center - readout.offsetWidth / 2,
-    figure.clientWidth - readout.offsetWidth - 8
-  ));
+        const inverse = move.parentNode
+          .getScreenCTM().inverse();
 
-  const above = chartBox.top + circle.top - box.top - readout.offsetHeight - 6;
-  const top = above >= chartBox.top - box.top
-    ? above
-    : chartBox.top + circle.bottom - box.top + 6;
+        function point(x, y) {
 
-  readout.style.left = `${left}px`;
-  readout.style.top = `${top}px`;
-};
+          const p = root.createSVGPoint();
+          p.x = x;
+          p.y = y;
+
+          return p.matrixTransform(inverse);
+        }
+
+        const old = point(
+          originalBounds.left,
+          originalBounds.top
+        );
+
+        const target = point(
+          placement.x,
+          placement.y
+        );
+
+        const s = placement.scale;
+
+        layout.setAttribute(
+          'transform',
+          `matrix(${s} 0 0 ${s}
+          ${target.x - old.x * s}
+          ${target.y - old.y * s})`
+        );
+      }
 
       group.style.cursor = 'grab';
       group.style.touchAction = 'none';
+
       group.setAttribute('tabindex', '0');
       group.setAttribute('role', 'button');
-      group.setAttribute('aria-label', description);
+
+      group.setAttribute(
+        'aria-label',
+        `${name}: ${count} people, ${percent}%`
+      );
+
+      function show() {
+
+        const box = figure.getBoundingClientRect();
+        const chartBox = chart.getBoundingClientRect();
+        const circle = group.getBoundingClientRect();
+
+        readout.textContent =
+          `${name} · ${count} people · ${percent}%`;
+
+        readout.hidden = false;
+
+        const center =
+          chartBox.left + circle.left +
+          circle.width / 2 - box.left;
+
+        const left = Math.max(8, Math.min(
+          center - readout.offsetWidth / 2,
+          figure.clientWidth - readout.offsetWidth - 8
+        ));
+
+        const above =
+          chartBox.top + circle.top -
+          box.top - readout.offsetHeight - 6;
+
+        const top = above >= chartBox.top - box.top
+          ? above
+          : chartBox.top + circle.bottom - box.top + 6;
+
+        readout.style.left = `${left}px`;
+        readout.style.top = `${top}px`;
+      }
 
       let drag = null;
       let bounceFrame = 0;
-let lastMotion = null;
+      let lastMotion = null;
 
-function stopBounce() {
-  cancelAnimationFrame(bounceFrame);
-  bounceFrame = 0;
-}
+      function stopBounce() {
+        cancelAnimationFrame(bounceFrame);
+        bounceFrame = 0;
+      }
 
-reset.addEventListener('click', stopBounce);
+      movers.push({move, stopBounce});
 
-function bounce() {
-  if (!lastMotion || performance.now() - lastMotion.time > 90 ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      function position() {
 
-  let { vx, vy } = lastMotion;
-  const bounds = group.getBoundingClientRect();
-  const wall = frame.getBoundingClientRect();
-  const matrix = move.parentNode.getScreenCTM();
-  if (!matrix || bounds.width >= wall.width || bounds.height >= wall.height) return;
+        const transforms = move.transform.baseVal;
 
-  const { a, b, c, d } = matrix.inverse();
-  const transforms = move.transform.baseVal;
-  const start = transforms.numberOfItems ? transforms.getItem(0).matrix : null;
-  const startX = start?.e ?? 0;
-  const startY = start?.f ?? 0;
-  let x = 0, y = 0;
-  let previous = performance.now();
+        return transforms.numberOfItems
+          ? transforms.getItem(0).matrix
+          : {e: 0, f: 0};
+      }
 
-  function step(now) {
-    const dt = Math.min(now - previous, 32);
-    previous = now;
-    x += vx * dt;
-    y += vy * dt;
+      /* Bouncing effect */
 
-    const left = wall.left - bounds.left;
-    const right = wall.right - bounds.right;
-    const top = wall.top - bounds.top;
-    const bottom = wall.bottom - bounds.bottom;
+      function bounce() {
 
-    if (x < left || x > right) {
-      x = Math.max(left, Math.min(x, right));
-      vx *= -0.72;
-    }
-    if (y < top || y > bottom) {
-      y = Math.max(top, Math.min(y, bottom));
-      vy *= -0.72;
-    }
+        if (!lastMotion ||
+            performance.now() - lastMotion.time > 90 ||
+            matchMedia(
+              '(prefers-reduced-motion: reduce)'
+            ).matches) return;
 
-    move.setAttribute('transform',
-      `translate(${startX + a * x + c * y} ${startY + b * x + d * y})`);
+        let {vx, vy} = lastMotion;
 
-    const friction = Math.pow(0.96, dt / 16);
-    vx *= friction;
-    vy *= friction;
-    if (Math.hypot(vx, vy) > 0.025) {
-      bounceFrame = requestAnimationFrame(step);
-    }
-  }
+        const bounds = group.getBoundingClientRect();
+        const wall = frame.getBoundingClientRect();
+        const matrix = move.parentNode.getScreenCTM();
 
-  if (Math.hypot(vx, vy) > 0.08) {
-    bounceFrame = requestAnimationFrame(step);
-  }
-}
+        if (!matrix ||
+            bounds.width >= wall.width ||
+            bounds.height >= wall.height) return;
 
- group.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0) return;
-   stopBounce();
-lastMotion = {
-  x: event.clientX, y: event.clientY,
-  time: performance.now(), vx: 0, vy: 0
-};
+        const {a, b, c, d} = matrix.inverse();
+        const start = position();
 
-  const matrix = move.parentNode.getScreenCTM();
-  if (!matrix) return;
+        const startX = start.e;
+        const startY = start.f;
 
-  const transforms = move.transform.baseVal;
-  const current = transforms.numberOfItems
-    ? transforms.getItem(0).matrix
-    : null;
+        let x = 0;
+        let y = 0;
+        let previous = performance.now();
 
-  drag = {
-    id: event.pointerId,
-    x: event.clientX,
-    y: event.clientY,
-    bounds: group.getBoundingClientRect(),
-    frame: frame.getBoundingClientRect(),
-    inverse: matrix.inverse(),
-    original: current ? { e: current.e, f: current.f } : null,
-    moved: false
-  };
+        function step(now) {
 
-  group.setPointerCapture(event.pointerId);
-});
+          const dt = Math.min(now - previous, 32);
+          previous = now;
+
+          x += vx * dt;
+          y += vy * dt;
+
+          const left = wall.left - bounds.left;
+          const right = wall.right - bounds.right;
+          const top = wall.top - bounds.top;
+          const bottom = wall.bottom - bounds.bottom;
+
+          if (x < left || x > right) {
+
+            x = Math.max(left, Math.min(x, right));
+            vx *= -.72;
+          }
+
+          if (y < top || y > bottom) {
+
+            y = Math.max(top, Math.min(y, bottom));
+            vy *= -.72;
+          }
+
+          move.setAttribute(
+            'transform',
+            `translate(
+              ${startX + a * x + c * y}
+              ${startY + b * x + d * y}
+            )`
+          );
+
+          const friction = Math.pow(.96, dt / 16);
+
+          vx *= friction;
+          vy *= friction;
+
+          if (Math.hypot(vx, vy) > .025) {
+            bounceFrame = requestAnimationFrame(step);
+          }
+        }
+
+        if (Math.hypot(vx, vy) > .08) {
+          bounceFrame = requestAnimationFrame(step);
+        }
+      }
+
+      /* Dragging */
+
+      group.addEventListener('pointerdown', event => {
+
+        if (!event.isPrimary || event.button !== 0) return;
+
+        stopBounce();
+
+        const matrix = move.parentNode.getScreenCTM();
+
+        if (!matrix) return;
+
+        const current = position();
+
+        lastMotion = {
+          x: event.clientX,
+          y: event.clientY,
+          time: performance.now(),
+          vx: 0,
+          vy: 0
+        };
+
+        drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          bounds: group.getBoundingClientRect(),
+          frame: frame.getBoundingClientRect(),
+          inverse: matrix.inverse(),
+          original: {e: current.e, f: current.f},
+          moved: false
+        };
+
+        group.setPointerCapture(event.pointerId);
+      });
 
       group.addEventListener('pointermove', event => {
+
         if (!drag || event.pointerId !== drag.id) return;
 
         let dx = event.clientX - drag.x;
         let dy = event.clientY - drag.y;
+
         if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+
         drag.moved = true;
         readout.hidden = true;
+
         const now = performance.now();
-const elapsed = Math.max(8, now - lastMotion.time);
-const cap = speed => Math.max(-1.6, Math.min(1.6, speed));
-lastMotion = {
-  x: event.clientX,
-  y: event.clientY,
-  time: now,
-  vx: cap((event.clientX - lastMotion.x) / elapsed),
-  vy: cap((event.clientY - lastMotion.y) / elapsed)
-};
+
+        const elapsed =
+          Math.max(8, now - lastMotion.time);
+
+        const cap = speed =>
+          Math.max(-1.6, Math.min(1.6, speed));
+
+        lastMotion = {
+          x: event.clientX,
+          y: event.clientY,
+          time: now,
+          vx: cap(
+            (event.clientX - lastMotion.x) / elapsed
+          ),
+          vy: cap(
+            (event.clientY - lastMotion.y) / elapsed
+          )
+        };
+
         group.style.cursor = 'grabbing';
 
-        dx = Math.max(drag.frame.left - drag.bounds.left,
-             Math.min(dx, drag.frame.right - drag.bounds.right));
-        dy = Math.max(drag.frame.top - drag.bounds.top,
-             Math.min(dy, drag.frame.bottom - drag.bounds.bottom));
+        dx = Math.max(
+          drag.frame.left - drag.bounds.left,
+          Math.min(dx, drag.frame.right - drag.bounds.right)
+        );
 
-        const { a, b, c, d } = drag.inverse;
-        const x = (drag.original?.e ?? 0) + a * dx + c * dy;
-        const y = (drag.original?.f ?? 0) + b * dx + d * dy;
-        move.setAttribute('transform', `translate(${x} ${y})`);
+        dy = Math.max(
+          drag.frame.top - drag.bounds.top,
+          Math.min(dy, drag.frame.bottom - drag.bounds.bottom)
+        );
+
+        const {a, b, c, d} = drag.inverse;
+
+        move.setAttribute(
+          'transform',
+          `translate(
+            ${drag.original.e + a * dx + c * dy}
+            ${drag.original.f + b * dx + d * dy}
+          )`
+        );
       });
 
       group.addEventListener('pointerup', event => {
+
         if (!drag || event.pointerId !== drag.id) return;
-        if (!drag.moved) show();
-        if (!drag.moved) show();
-else bounce();
+
+        if (!drag.moved) {
+          show();
+        } else {
+          bounce();
+        }
+
         drag = null;
         group.style.cursor = 'grab';
       });
@@ -816,20 +1108,45 @@ else bounce();
       });
 
       group.addEventListener('keydown', event => {
+
         if (event.key !== 'Enter' && event.key !== ' ') return;
+
         event.preventDefault();
         show();
       });
-    }
+    });
 
     reset.hidden = movers.length === 0;
   }
 
+  /* Switch between desktop and mobile */
+
+  function switchLayout() {
+
+    movers.forEach(({stopBounce}) => stopBounce());
+
+    readout.hidden = true;
+
+    const mode = desktop.matches ? 'desktop' : 'mobile';
+
+    const path =
+      `assets/us-population-circles-2024.svg?layout=${mode}`;
+
+    if (chart.getAttribute('data') !== path) {
+      chart.setAttribute('data', path);
+    } else {
+      setup();
+    }
+  }
+
   chart.addEventListener('load', setup);
-  setup();
+
+  desktop.addEventListener('change', switchLayout);
+
+  switchLayout();
+
 })();
 </script>
- 
         <!-- etnic end -->
 
         <!-- Latino origins chart -->
