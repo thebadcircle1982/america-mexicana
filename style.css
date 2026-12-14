@@ -1032,3 +1032,46 @@ main h3,
 }
 
 /* END DESKTOP POPULATION GROWTH */
+
+/* BIRTHPLACE CHART — RESPONSIVE */
+
+.birthplace-responsive {
+  width: 100%;
+  max-width: 520px;
+  margin: 2rem auto 0;
+}
+
+.birthplace-wide-chart {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+
+.birthplace-wide-column {
+  cursor: pointer;
+}
+
+.birthplace-wide-tag {
+  font-family: var(--body);
+  font-size: 23px;
+  fill: #126349;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+
+  .birthplace-responsive {
+    max-width: 1200px;
+  }
+
+  .birthplace-responsive #birthplace-chart {
+    display: none !important;
+  }
+
+  .birthplace-wide-chart {
+    display: block;
+  }
+
+}
+
+/* END BIRTHPLACE CHART */
