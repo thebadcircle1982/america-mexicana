@@ -251,7 +251,7 @@ transformation from 1910 to 2025.</p>
 
 <!-- END DESKTOP POPULATION GROWTH CHART -->
 <p>In 1848, an estimated 75,000 to 100,000 Mexicans lived in the territory the U.S. took from Mexico. By 2025, about 41.8 million people of Mexican origin lived across the United States. To put that in perspective: that’s roughly the population of all of Canada.</p>
-         <figure style="max-width: 520px; margin: 2rem auto 0;">
+         <figure class="birthplace-responsive">
   <h3>Mexican-origin population in the U.S. by birthplace, 2021</h3>
  <p>In 2021, about seven in ten people of Mexican origin living in the United States were born in the U.S. This chart shows how much of the Mexican-origin population is made up of U.S.-born generations.</p>
 
@@ -266,6 +266,36 @@ transformation from 1910 to 2025.</p>
     aria-label="2021 pie chart: 71% U.S.-born and 29% foreign-born"
     style="display: block; width: 100%;"
   >71% U.S.-born (26.6 million); 29% foreign-born (10.7 million).</object>
+
+           <!-- DESKTOP BIRTHPLACE CHART -->
+
+<svg id="birthplace-wide-svg"
+     class="birthplace-wide-chart"
+     viewBox="0 0 1200 760"
+     xmlns="http://www.w3.org/2000/svg"
+     role="group"
+     aria-label="Mexican-origin population by birthplace, 2021">
+
+  <image href="assets/growth-frame-desktop.svg"
+         width="1200"
+         height="760"
+         preserveAspectRatio="none"/>
+
+  <text x="65" y="85" class="growth-wide-title">
+    POPULATION BY BIRTHPLACE
+  </text>
+
+  <text x="65" y="120" class="growth-wide-subtitle">
+    Mexican-origin population in the United States, 2021
+  </text>
+
+  <g id="birthplace-wide-axis"></g>
+  <g id="birthplace-wide-bars"></g>
+  <g id="birthplace-wide-tags"></g>
+
+</svg>
+
+<!-- END DESKTOP BIRTHPLACE CHART -->
 
   <figcaption>
     Source: <a href="https://www.pewresearch.org/chart/us-hispanics-mexican-origin-population/">Pew Research Center</a>
