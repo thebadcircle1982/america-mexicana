@@ -952,3 +952,13 @@ main h3,
 .references-list a:hover {
   color: #FF13F0;
 }
+
+/* Historical map — prevent overlapping annotations */
+
+.border-map-vertical .border-map-images > img:first-child {
+  clip-path: inset(var(--reveal, 50%) 0 0 0);
+}
+
+.border-map-vertical .border-map-images > img.border-map-top {
+  clip-path: inset(0 0 calc(100% - var(--reveal, 50%)) 0);
+}
