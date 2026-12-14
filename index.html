@@ -2118,6 +2118,221 @@ Australia and Spain.</p>
 
 })();
 </script>
+
+        <script>
+(() => {
+
+  const svg = document.getElementById('birthplace-wide-svg');
+
+  if (!svg) return;
+
+  const axis = document.getElementById('birthplace-wide-axis');
+  const bars = document.getElementById('birthplace-wide-bars');
+  const tags = document.getElementById('birthplace-wide-tags');
+
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const population = [
+    {
+      name: 'U.S.-BORN',
+      value: 26600000,
+      percent: 71
+    },
+    {
+      name: 'FOREIGN-BORN',
+      value: 10700000,
+      percent: 29
+    }
+  ];
+
+  const left = 110;
+  const right = 1140;
+  const top = 185;
+  const bottom = 635;
+
+  const maxValue = 30000000;
+  const plotHeight = bottom - top;
+  const slotWidth = (right - left) / 2;
+  const barWidth = 240;
+
+  function create(tag, attributes) {
+
+    const element = document.createElementNS(ns, tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      element.setAttribute(key, value);
+    });
+
+    return element;
+  }
+
+  /* Numerical scale */
+
+  for (let value = 0; value <= maxValue; value += 5000000) {
+
+    const y = bottom - (value / maxValue) * plotHeight;
+
+    axis.appendChild(create('line', {
+      x1: left,
+      x2: right,
+      y1: y,
+      y2: y,
+      class: 'growth-wide-gridline'
+    }));
+
+    const label = create('text', {
+      x: left - 15,
+      y: y + 6,
+      'text-anchor': 'end',
+      class: 'growth-wide-axis-label'
+    });
+
+    label.textContent =
+      value === 0 ? '0' : `${value / 1000000}M`;
+
+    axis.appendChild(label);
+  }
+
+  /* Main axes */
+
+  axis.appendChild(create('line', {
+    x1: left,
+    x2: left,
+    y1: top,
+    y2: bottom,
+    class: 'growth-wide-axis-line'
+  }));
+
+  axis.appendChild(create('line', {
+    x1: left,
+    x2: right,
+    y1: bottom,
+    y2: bottom,
+    class: 'growth-wide-axis-line'
+  }));
+
+  /* Generate the two columns */
+
+  population.forEach((item, index) => {
+
+    const x = left + index * slotWidth
+      + (slotWidth - barWidth) / 2;
+
+    const height =
+      (item.value / maxValue) * plotHeight;
+
+    const center = x + barWidth / 2;
+
+    const group = create('g', {
+      class: 'birthplace-wide-column',
+      tabindex: '0',
+      role: 'button',
+      'aria-pressed': 'false',
+      'aria-label': `${item.name}: approximately ${
+        item.value.toLocaleString('en-US')
+      } people, ${item.percent}%`
+    });
+
+    const bar = create('image', {
+      href: 'assets/occupation-bar.svg',
+      x: 0,
+      y: 0,
+      width: height,
+      height: barWidth,
+      preserveAspectRatio: 'none',
+      transform: `translate(${x} ${bottom}) rotate(-90)`
+    });
+
+    group.appendChild(bar);
+    bars.appendChild(group);
+
+    /* Category labels */
+
+    const label = create('text', {
+      x: center,
+      y: bottom + 40,
+      'text-anchor': 'middle',
+      class: 'growth-wide-axis-label'
+    });
+
+    label.textContent = item.name;
+    axis.appendChild(label);
+
+    /* Interactive tags */
+
+    const tagY = bottom - height - 20;
+
+    const tag = create('g', {
+      visibility: 'hidden',
+      class: 'birthplace-wide-tag',
+      'aria-hidden': 'true'
+    });
+
+    tag.appendChild(create('rect', {
+      x: center - 145,
+      y: tagY - 40,
+      width: 290,
+      height: 58,
+      fill: '#F6F0E6',
+      stroke: '#126349',
+      'stroke-width': 1.5
+    }));
+
+    const tagText = create('text', {
+      x: center,
+      y: tagY - 3,
+      'text-anchor': 'middle'
+    });
+
+    tagText.textContent =
+      `${(item.value / 1000000).toFixed(1)}M · ${item.percent}%`;
+
+    tag.appendChild(tagText);
+    tags.appendChild(tag);
+
+    let visible = false;
+
+    function toggleTag() {
+
+      visible = !visible;
+
+      tag.setAttribute(
+        'visibility',
+        visible ? 'visible' : 'hidden'
+      );
+
+      group.setAttribute(
+        'aria-pressed',
+        String(visible)
+      );
+    }
+
+    group.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') {
+        toggleTag();
+      }
+    });
+
+    group.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'mouse') {
+        toggleTag();
+      }
+    });
+
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+
+        if (!event.repeat) {
+          toggleTag();
+        }
+      }
+    });
+
+  });
+
+})();
+</script>
         
 </body>
 
