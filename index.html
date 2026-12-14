@@ -67,24 +67,43 @@
   </figcaption>
 </figure>
         
-        <!-- Add your map and historical content here later. -->
-      <figure class="border-map border-map-vertical">
-  <label for="border-map-slider">Drag the line up or down to compare the borders.</label>
-  <input id="border-map-slider" type="range" min="0" max="100" value="50"
-         aria-label="Reveal more of the map before the invasion">
+    <!-- INTERACTIVE HISTORICAL MAP -->
+
+<figure class="border-map border-map-vertical">
+
+  <label for="border-map-slider">
+    Drag the line up or down to compare Mexico's
+    territory in 1821 with its present-day borders.
+  </label>
+
+  <input id="border-map-slider"
+         type="range"
+         min="0"
+         max="100"
+         value="50"
+         aria-label="Compare historical and present-day borders">
 
   <div class="border-map-images">
+
     <img src="assets/map-after.svg"
-         alt="Illustration of Mexico and the United States with the present-day border.">
-    <img class="border-map-top" src="assets/map-before.svg"
-         alt="Illustration of Mexico and the United States before the invasion.">
-    <span class="border-map-handle" aria-hidden="true"></span>
+         alt="Present-day Mexico and United States,
+         showing selected U.S. state boundaries.">
+
+    <img class="border-map-top"
+         src="assets/map-before.svg"
+         alt="Historical map showing Mexico's
+         territorial extent in 1821.">
+
+    <span class="border-map-handle"
+          aria-hidden="true"></span>
+
   </div>
 
   <figcaption>
-    Top: Before the invasion. Bottom: Present-day border.
-    Illustrative maps, not to scale.
+    Top: Mexico in 1821 · Bottom: Present-day borders.
+    Green = Mexico · Pink = United States.
   </figcaption>
+
 </figure>
 
 <script>
