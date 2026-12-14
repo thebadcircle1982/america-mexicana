@@ -67,13 +67,13 @@
   </figcaption>
 </figure>
         
-    <!-- INTERACTIVE HISTORICAL MAP -->
+   <!-- INTERACTIVE HISTORICAL MAP -->
 
 <figure class="border-map border-map-vertical">
 
   <label for="border-map-slider">
-    Drag the line up or down to compare Mexico's
-    territory in 1821 with its present-day borders.
+    Drag the line down to reveal how Mexico's
+    territory changed.
   </label>
 
   <input id="border-map-slider"
@@ -81,18 +81,16 @@
          min="0"
          max="100"
          value="50"
-         aria-label="Compare historical and present-day borders">
+         aria-label="Compare Mexico in 1821 with present-day borders">
 
   <div class="border-map-images">
 
-    <img src="assets/map-after.svg"
-         alt="Present-day Mexico and United States,
-         showing selected U.S. state boundaries.">
+    <img src="assets/map-before.svg"
+         alt="Mexican territory in 1821">
 
     <img class="border-map-top"
-         src="assets/map-before.svg"
-         alt="Historical map showing Mexico's
-         territorial extent in 1821.">
+         src="assets/map-after.svg"
+         alt="Present-day borders and former Mexican territory">
 
     <span class="border-map-handle"
           aria-hidden="true"></span>
@@ -100,8 +98,8 @@
   </div>
 
   <figcaption>
-    Top: Mexico in 1821 · Bottom: Present-day borders.
-    Green = Mexico · Pink = United States.
+    Top: Present-day borders · Bottom: Mexico in 1821.
+    Green = Mexican territory.
   </figcaption>
 
 </figure>
