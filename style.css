@@ -1104,7 +1104,7 @@ main h3,
 
 @media (min-width: 900px) {
 
-  #latino-origins-chart {
+  #origins #latino-origins-chart {
     grid-column: 1 / -1;
     justify-self: stretch;
     width: 100% !important;
@@ -1112,7 +1112,7 @@ main h3,
     margin: 2rem auto !important;
   }
 
-  #latino-origins-svg {
+  #origins #latino-origins-svg {
     display: block;
     width: 100% !important;
     max-width: none !important;
