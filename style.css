@@ -1075,3 +1075,24 @@ main h3,
 }
 
 /* END BIRTHPLACE CHART */
+
+/* US POPULATION BUBBLES — DESKTOP */
+
+@media (min-width: 900px) {
+
+  .us-population-circles {
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 2rem auto !important;
+  }
+
+  #us-population-svg {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1200 / 760 !important;
+  }
+
+}
+
+/* END DESKTOP BUBBLES */
