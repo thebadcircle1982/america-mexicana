@@ -1326,3 +1326,20 @@ main h3,
 }
 
 /* END WHERE WE WORK — DESKTOP */
+
+/* Occupational distribution — desktop spacing */
+
+@media (min-width: 900px) {
+
+  .occupations-frame {
+    justify-content: flex-start;
+    aspect-ratio: auto;
+    min-height: 63.333cqw;
+    height: auto;
+  }
+
+  .occupations-content {
+    padding: 5% 6% 4%;
+  }
+
+}
