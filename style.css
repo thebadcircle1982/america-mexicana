@@ -1642,3 +1642,21 @@ main h3,
   }
 
 }
+
+/* MORE THAN HALF — REDUCE VERTICAL SPACING */
+
+#origins .wrap.split {
+  row-gap: 1.25rem;
+}
+
+#origins .wrap.split > div:first-child > p:last-child {
+  margin-bottom: 0;
+}
+
+#origins .us-population-circles {
+  margin-top: 0 !important;
+}
+
+#origins .us-population-circles h3 {
+  margin-top: .5rem;
+}
