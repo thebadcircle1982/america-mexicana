@@ -1660,3 +1660,17 @@ main h3,
 #origins .us-population-circles h3 {
   margin-top: .5rem;
 }
+
+/* REDUCE SPACING BETWEEN BUBBLE CHARTS */
+
+#origins .us-population-circles {
+  margin-bottom: 0 !important;
+}
+
+#origins #latino-origins-chart {
+  margin-top: 0 !important;
+}
+
+#origins #latino-origins-chart h3 {
+  margin-top: .75rem;
+}
