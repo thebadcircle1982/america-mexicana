@@ -1674,3 +1674,18 @@ main h3,
 #origins #latino-origins-chart h3 {
   margin-top: .75rem;
 }
+
+/* HISTORY — CONSISTENT TEXT WIDTH */
+
+@media (min-width: 900px) {
+
+  #the-border-crossed-us p,
+  #the-border-crossed-us .territory-loss p {
+    width: 100%;
+    max-width: 62ch !important;
+    margin-left: 0;
+    margin-right: 0;
+    text-align: left;
+  }
+
+}
