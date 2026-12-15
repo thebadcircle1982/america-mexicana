@@ -1692,19 +1692,4 @@ main .chart-instruction {
   font: 600 1.15rem/1.3 var(--label) !important;
 }
 
-.site-header .nav-title-image {
-  display: block;
-  width: 160px;
-  max-width: 100%;
-  height: auto;
-}
 
-@media (min-width: 900px) {
-  .site-header .nav-title-image {
-    width: 220px;
-  }
-}
-
-.site-header {
-  background: #fff;
-}
