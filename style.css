@@ -1124,12 +1124,11 @@ main h3,
 
 /* END LATINO ORIGINS BUBBLES */
 
-/* LABOUR AND ECONOMY — DESKTOP CHARTS */
+/* BRACERO PROGRAM — DESKTOP */
 
 @media (min-width: 900px) {
 
-  #labour .occupations-chart,
-  #labour .gdp-chart {
+  #labour .bracero-chart {
     width: 100% !important;
     max-width: 1200px !important;
     margin: 2rem auto !important;
@@ -1137,89 +1136,126 @@ main h3,
     container-type: inline-size;
   }
 
-  .occupations-frame,
-  .gdp-frame {
+  .bracero-frame {
+    width: 100%;
+    aspect-ratio: 1200 / 760;
+    min-height: 0;
     background-image: url("assets/growth-frame-desktop.svg");
     background-size: 100% 100%;
-    aspect-ratio: 1200 / 760;
+  }
+
+  .bracero-content {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 4% 6%;
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    grid-template-rows: auto auto auto 1fr auto auto auto;
+    column-gap: 3cqw;
+    row-gap: 1cqw;
+    align-items: center;
+  }
+
+  /* Year */
+
+  #bracero-year {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 9cqw;
+    line-height: 1;
+    margin: 0;
+  }
+
+  /* Admissions counter */
+
+  #bracero-count {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 7cqw;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .bracero-description {
+    grid-column: 1;
+    grid-row: 3;
+    font-family: var(--body);
+    font-size: 1.8cqw;
+    margin: 0;
+  }
+
+  /* Worker pictograms */
+
+  #bracero-workers {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: .6cqw;
+    width: 100%;
+    height: 34cqw;
+    margin: 0;
+    align-items: center;
+  }
+
+  #bracero-workers > * {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
     min-height: 0;
   }
 
-  .occupations-content,
-  .gdp-content {
-    padding: 4% 6%;
+  #bracero-workers img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
-  /* OCCUPATIONAL DISTRIBUTION */
+  /* Legend */
 
-  .occupations-content h3 {
-    font-size: 4.5cqw;
-  }
-
-  .occupations-year {
-    font-size: 1.8cqw;
-    margin-bottom: 1.5rem;
-  }
-
-  .occupations-buttons {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 2rem;
-  }
-
-  .occupations-buttons button {
-    font-size: 1.8cqw;
-    min-height: 48px;
-  }
-
-  .occupations-bars {
-    gap: 2cqw;
-  }
-
-  .occupation-label {
-    font-size: 1.8cqw;
-  }
-
-  .occupation-track {
-    height: 4cqw;
-  }
-
-  .occupations-scale {
+  .bracero-legend {
+    grid-column: 1;
+    grid-row: 4;
+    font-family: var(--body);
     font-size: 1.5cqw;
+    margin: 0;
+    align-self: center;
   }
 
-  .occupations-instruction {
-    font-size: 1.6cqw;
+  .bracero-legend img {
+    width: 2.5cqw;
+    height: auto;
   }
 
-  /* THE SIZE OF AN ECONOMY */
+  /* Interactive timeline */
 
-  .gdp-content h3 {
-    font-size: 4.5cqw;
+  .bracero-content label {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    font-family: var(--body);
+    font-size: 1.8cqw;
+    text-align: center;
+    margin: 0;
   }
 
-  .gdp-year {
-    font-size: 1.6cqw;
-    margin: .5rem 0 1rem;
+  #bracero-slider {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    width: 100%;
+    margin: 0;
   }
 
-  .gdp-row {
-    margin-bottom: 1.2cqw;
-  }
-
-  .gdp-label {
-    font-size: 1.6cqw;
-    margin-bottom: 4px;
-  }
-
-  .gdp-track {
-    height: 2.5cqw;
-  }
-
-  .gdp-scale {
-    font-size: 1.4cqw;
+  .bracero-years {
+    grid-column: 1 / -1;
+    grid-row: 7;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--body);
+    font-size: 1.5cqw;
+    margin: 0;
   }
 
 }
 
-/* END LABOUR AND ECONOMY DESKTOP CHARTS */
+/* END BRACERO PROGRAM DESKTOP */
