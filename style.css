@@ -1504,3 +1504,46 @@ main h3,
   }
 
 }
+
+/* OCCUPATIONAL DISTRIBUTION — DESKTOP FRAME FIT */
+
+@media (min-width: 900px) {
+
+  #labour .occupations-frame {
+    display: block;
+    aspect-ratio: 1200 / 760;
+    height: auto;
+    min-height: 63.333cqw;
+  }
+
+  #labour .occupations-content {
+    padding: 5% 6%;
+  }
+
+  .occupations-year {
+    margin: .8cqw 0 1.5cqw;
+  }
+
+  .occupations-buttons {
+    margin-bottom: 2cqw;
+  }
+
+  .occupations-bars {
+    gap: 1.5cqw;
+  }
+
+  .occupation-track {
+    height: 3.5cqw;
+  }
+
+  .occupation-label {
+    line-height: 1.1;
+    margin-bottom: .5cqw;
+  }
+
+  .occupations-instruction {
+    margin: 1.2cqw 0 0;
+    line-height: 1.2;
+  }
+
+}
