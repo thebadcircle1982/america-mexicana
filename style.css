@@ -1704,3 +1704,7 @@ main .chart-instruction {
     width: 220px;
   }
 }
+
+.site-header {
+  background: #fff;
+}
