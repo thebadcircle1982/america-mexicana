@@ -1259,3 +1259,70 @@ main h3,
 }
 
 /* END BRACERO PROGRAM DESKTOP */
+
+/* WHERE WE WORK — DESKTOP */
+
+@media (min-width: 900px) {
+
+  #labour .occupations-chart {
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 2rem auto !important;
+    grid-column: 1 / -1;
+    container-type: inline-size;
+  }
+
+  .occupations-frame {
+    background-image: url("assets/growth-frame-desktop.svg");
+    background-size: 100% 100%;
+    aspect-ratio: 1200 / 760;
+    min-height: 0;
+  }
+
+  .occupations-content {
+    padding: 4% 6%;
+  }
+
+  .occupations-content h3 {
+    font-size: 4.5cqw;
+  }
+
+  .occupations-year {
+    font-size: 1.8cqw;
+    margin-bottom: 1.5rem;
+  }
+
+  .occupations-buttons {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .occupations-buttons button {
+    font-size: 1.8cqw;
+    min-height: 48px;
+  }
+
+  .occupations-bars {
+    gap: 2cqw;
+  }
+
+  .occupation-label {
+    font-size: 1.8cqw;
+  }
+
+  .occupation-track {
+    height: 4cqw;
+  }
+
+  .occupations-scale {
+    font-size: 1.5cqw;
+  }
+
+  .occupations-instruction {
+    font-size: 1.6cqw;
+  }
+
+}
+
+/* END WHERE WE WORK — DESKTOP */
