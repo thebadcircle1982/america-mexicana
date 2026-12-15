@@ -1612,3 +1612,33 @@ main h3,
   }
 
 }
+
+/* THE BORDER CROSSED US — DESKTOP ALIGNMENT */
+
+@media (min-width: 900px) {
+
+  #the-border-crossed-us .territory-loss {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+    margin-inline: 0;
+  }
+
+  #the-border-crossed-us .territory-loss h3 {
+    text-align: left;
+    margin-left: 0;
+  }
+
+  #the-border-crossed-us .territory-loss p {
+    max-width: 62ch;
+    margin-inline: 0;
+    text-align: left;
+  }
+
+  #the-border-crossed-us .border-map {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: 0;
+  }
+
+}
