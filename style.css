@@ -1343,3 +1343,62 @@ main h3,
   }
 
 }
+
+/* THE SIZE OF AN ECONOMY — DESKTOP */
+
+@media (min-width: 900px) {
+
+  #labour .gdp-chart {
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 2rem auto !important;
+    grid-column: 1 / -1;
+    container-type: inline-size;
+  }
+
+  .gdp-frame {
+    background-image: url("assets/growth-frame-desktop.svg");
+    background-size: 100% 100%;
+    aspect-ratio: auto;
+    min-height: 63.333cqw;
+    height: auto;
+    justify-content: flex-start;
+  }
+
+  .gdp-content {
+    padding: 8% 6% 5%;
+  }
+
+  .gdp-content h3 {
+    font-family: var(--display);
+    font-size: 4.5cqw;
+    line-height: 1;
+  }
+
+  .gdp-year {
+    font-family: var(--body);
+    font-size: 1.8cqw;
+    margin: 1rem 0 2rem;
+  }
+
+  .gdp-row {
+    margin-bottom: 1.3cqw;
+  }
+
+  .gdp-label {
+    font-family: var(--body);
+    font-size: 1.8cqw;
+    margin-bottom: 6px;
+  }
+
+  .gdp-track {
+    height: 2.5cqw;
+  }
+
+  .gdp-scale {
+    font-size: 1.5cqw;
+  }
+
+}
+
+/* END THE SIZE OF AN ECONOMY — DESKTOP */
