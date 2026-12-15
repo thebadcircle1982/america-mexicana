@@ -1402,3 +1402,55 @@ main h3,
 }
 
 /* END THE SIZE OF AN ECONOMY — DESKTOP */
+
+/* LABOUR CHARTS — OVERFLOW FIX */
+
+@media (min-width: 900px) {
+
+  #labour .bracero-chart,
+  #labour .occupations-chart,
+  #labour .gdp-chart {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: min(100%, 1200px) !important;
+    min-width: 0;
+  }
+
+  .bracero-frame,
+  .occupations-frame,
+  .gdp-frame {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 63.333cqw;
+  }
+
+  .bracero-content,
+  .occupations-content,
+  .gdp-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .occupations-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .occupations-buttons button {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .occupation-track,
+  .gdp-track,
+  #bracero-workers {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+}
