@@ -1578,3 +1578,37 @@ main h3,
   }
 
 }
+
+/* POPULATION GROWTH — EDITORIAL GRID */
+
+@media (min-width: 900px) {
+
+  #growth .territory-loss {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    row-gap: 1rem;
+    padding-inline: 0;
+    margin-inline: 0;
+    align-items: start;
+  }
+
+  #growth .territory-loss h3 {
+    grid-column: 1 / -1;
+  }
+
+  #growth .territory-loss p {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+
+  #growth .territory-loss .state-atlas-note {
+    grid-column: 1 / -1;
+    font-family: var(--label);
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-top: .5rem;
+  }
+
+}
