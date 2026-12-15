@@ -1301,104 +1301,40 @@ svg.documentElement.prepend(font);
       root.appendChild(frame);
     }
 
-    /* DESKTOP CIRCLE ARRANGEMENT */
+/* DESKTOP CIRCLE ARRANGEMENT — KEEP MOBILE POSITIONS */
 
-    const placements = new Map();
+const placements = new Map();
 
-    if (desktop.matches) {
+if (desktop.matches && elements.length) {
+  const wall = frame.getBoundingClientRect();
 
-      const wall = frame.getBoundingClientRect();
-      const gap = 14;
+  const bubbles = elements.map(({ group }) => ({
+    group,
+    box: group.getBoundingClientRect()
+  }));
 
-      const items = elements.map(item => ({
-        group: item.group,
-        bounds: item.group.getBoundingClientRect()
-      }));
+  const left = Math.min(...bubbles.map(({ box }) => box.left));
+  const top = Math.min(...bubbles.map(({ box }) => box.top));
+  const right = Math.max(...bubbles.map(({ box }) => box.right));
+  const bottom = Math.max(...bubbles.map(({ box }) => box.bottom));
 
-      let scale = 1.4;
-      let rows = [];
+  const width = right - left;
+  const height = bottom - top;
 
-      function arrange(factor) {
+  if (width > 0 && height > 0 && wall.width > 0 && wall.height > 0) {
+    const scale = 0.9 * Math.min(wall.width / width, wall.height / height);
+    const startX = wall.left + (wall.width - width * scale) / 2;
+    const startY = wall.top + (wall.height - height * scale) / 2;
 
-        rows = [];
-
-        let row = {
-          items: [],
-          width: 0,
-          height: 0
-        };
-
-        items.forEach(item => {
-
-          const width = item.bounds.width * factor;
-          const height = item.bounds.height * factor;
-
-          if (row.items.length &&
-              row.width + gap + width > wall.width) {
-
-            rows.push(row);
-
-            row = {
-              items: [],
-              width: 0,
-              height: 0
-            };
-          }
-
-          if (row.items.length) row.width += gap;
-
-          row.items.push({
-            ...item,
-            width,
-            height
-          });
-
-          row.width += width;
-          row.height = Math.max(row.height, height);
-        });
-
-        if (row.items.length) rows.push(row);
-
-        return rows.reduce(
-          (sum, row) => sum + row.height, 0
-        ) + gap * (rows.length - 1);
-      }
-
-      let totalHeight = arrange(scale);
-
-      while (
-        totalHeight > wall.height ||
-        rows.some(row => row.width > wall.width)
-      ) {
-
-        scale *= .9;
-        totalHeight = arrange(scale);
-
-        if (scale < .05) break;
-      }
-
-      let y = wall.top +
-        (wall.height - totalHeight) / 2;
-
-      rows.forEach(row => {
-
-        let x = wall.left +
-          (wall.width - row.width) / 2;
-
-        row.items.forEach(item => {
-
-          placements.set(item.group, {
-            x,
-            y: y + (row.height - item.height) / 2,
-            scale
-          });
-
-          x += item.width + gap;
-        });
-
-        y += row.height + gap;
+    bubbles.forEach(({ group, box }) => {
+      placements.set(group, {
+        x: startX + (box.left - left) * scale,
+        y: startY + (box.top - top) * scale,
+        scale
       });
-    }
+    });
+  }
+}
 
     /* INTERACTIVE CIRCLES */
 
