@@ -1692,4 +1692,15 @@ main .chart-instruction {
   font: 600 1.15rem/1.3 var(--label) !important;
 }
 
+/* Green bars for the two Mexican-origin population charts */
+#growth-wide-bars image,
+#birthplace-wide-bars image {
+  filter: url(#gdp-green-ink);
+}
+
+/* Green bars for Mexican-origin groups */
+.occupations-chart:has(button[data-group="mexican"][aria-pressed="true"]) .occupation-fill,
+.occupations-chart:has(button[data-group="second"][aria-pressed="true"]) .occupation-fill {
+  filter: url(#gdp-green-ink);
+}
 
