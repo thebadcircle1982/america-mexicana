@@ -1829,20 +1829,24 @@ Australia and Spain.</p>
     0  0          0  1  0
   "/>
 </filter>
-      <filter id="desktop-green-ink" color-interpolation-filters="sRGB">
+     <filter id="desktop-green-ink" color-interpolation-filters="sRGB">
+  <!-- Separate the pink bar face from its green offset shadow. -->
+  <feComponentTransfer in="SourceGraphic" result="classified">
+    <feFuncR type="discrete" tableValues="0 1"/>
+  </feComponentTransfer>
+  <feColorMatrix in="classified" type="matrix" values="
+    0 0 0 0  0
+    0 0 0 0  0
+    0 0 0 0  0
+    1 0 0 1 -1
+  " result="faceMask"/>
+
   <feFlood flood-color="#FF13F0" result="pink"/>
   <feComposite in="pink" in2="SourceAlpha" operator="in" result="shadow"/>
 
-  <feColorMatrix in="SourceGraphic" type="matrix" values="
-    0  0  0  0  0
-    0  0  0  0  0
-    0  0  0  0  0
-    0 -2  0  1  0
-  " result="face"/>
-
   <feFlood flood-color="#13FF22" result="green"/>
-  <feComposite in="green" in2="face" operator="in" result="greenFace"/>
-  <feComposite in="greenFace" in2="shadow" operator="over"/>
+  <feComposite in="green" in2="faceMask" operator="in" result="face"/>
+  <feComposite in="face" in2="shadow" operator="over"/>
 </filter>
     </defs>
   </svg>
