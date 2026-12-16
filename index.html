@@ -1829,6 +1829,21 @@ Australia and Spain.</p>
     0  0          0  1  0
   "/>
 </filter>
+      <filter id="desktop-green-ink" color-interpolation-filters="sRGB">
+  <feFlood flood-color="#FF13F0" result="pink"/>
+  <feComposite in="pink" in2="SourceAlpha" operator="in" result="shadow"/>
+
+  <feColorMatrix in="SourceGraphic" type="matrix" values="
+    0  0  0  0  0
+    0  0  0  0  0
+    0  0  0  0  0
+    0 -2  0  1  0
+  " result="face"/>
+
+  <feFlood flood-color="#13FF22" result="green"/>
+  <feComposite in="green" in2="face" operator="in" result="greenFace"/>
+  <feComposite in="greenFace" in2="shadow" operator="over"/>
+</filter>
     </defs>
   </svg>
 
