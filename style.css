@@ -1703,4 +1703,11 @@ main .chart-instruction {
 .occupations-chart:has(button[data-group="second"][aria-pressed="true"]) .occupation-fill {
   filter: url(#gdp-green-ink);
 }
-
+@media (min-width: 900px) {
+  #growth-wide-bars image,
+  #birthplace-wide-bars image,
+  .occupations-chart:has(button[data-group="mexican"][aria-pressed="true"]) .occupation-fill,
+  .occupations-chart:has(button[data-group="second"][aria-pressed="true"]) .occupation-fill {
+    filter: url(#desktop-green-ink) !important;
+  }
+}
